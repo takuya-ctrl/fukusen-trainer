@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>複線図トレーニング</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 技能試験の練習帳。手を動かす道具として静かに、正確に
+IDEA: 試験の問題用紙と作業板。器具の端子を電線でつなぐ
+PICTURE: 指で配線できる複線図キャンバス（スイッチを押すと電球が点く）
+COLOUR: 作業板の白、VVFの灰、電線の黒・白・赤・緑、点灯の黄
+TYPE: Zen Kaku Gothic New / LAYOUT: 番号→問題→キャンバス→判定→スリーブ */
+:root{color-scheme:light dark;--bg:light-dark(#e9e7e1,#141619);--ink:light-dark(#16181b,#ecebe6);--mut:light-dark(#5a5e65,#a4a8ae);--card:light-dark(#fff,#1e2125);--line:light-dark(#d3d0c7,#32363c);--acc:#e2a400;--ok:#1d8a4b;--ng:#c8352e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:#1b1e22;color:#f3f1ea;padding:14px max(4vw,14px) 10px}
+.tabs{display:flex;gap:6px;margin:0 0 10px}.tabs button{flex:1;min-height:44px;border-radius:10px;border:1.5px solid #474c54;background:#262a30;color:#f3f1ea;font-weight:700;font-size:15px}.tabs button.on{background:#f3f1ea;color:#1b1e22;border-color:#f3f1ea}
+#dr{max-width:640px;margin:0 auto;padding:12px max(3vw,10px) 40px}#dr[hidden],#fk[hidden],.chips[hidden]{display:none}
+.dcat{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.dcat button{flex:none;min-height:40px;padding:0 12px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);font-size:14px;font-weight:700}.dcat button.on{background:#1b1e22;color:#fff;border-color:#1b1e22}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:8px}.dcard h3{margin:2px 0 8px;font-size:18px;line-height:1.35}.dmeta{font-size:13px;color:var(--mut)}
+.dfig,.dok svg{background:#fbfaf6;border-radius:10px;border:1px solid var(--line)}.dfig svg,.dok svg{display:block;width:100%;height:auto;max-height:300px}
+.dops{display:grid;gap:8px;margin-top:10px}.dops button{min-height:50px;border-radius:12px;border:1.5px solid var(--line);background:transparent;font-size:15px;font-weight:700;text-align:left;padding:8px 14px}
+.dops button.r{background:var(--ok);border-color:var(--ok);color:#fff}.dops button.x{background:var(--ng);border-color:var(--ng);color:#fff}
+.dexp{margin-top:10px;padding:10px 12px;border-radius:10px;border-left:6px solid;font-size:15px}.dexp.ok{border-color:var(--ok)}.dexp.ng{border-color:var(--ng)}.dexp b{display:block;font-size:17px}
+.dok{margin-top:10px;font-size:14px;font-weight:700;color:var(--ok)}.nx{margin-top:12px;width:100%;min-height:52px;border-radius:12px;border:0;background:var(--acc);color:#1b1e22;font-weight:900;font-size:17px}.big{font-size:28px;font-weight:900;margin:6px 0}
+.top h1{margin:0;font-size:22px;font-weight:900;letter-spacing:.02em}
+.top p{margin:2px 0 10px;font-size:13px;color:#b9bcc2}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.chips button{flex:none;width:44px;height:44px;border-radius:10px;border:1.5px solid #474c54;background:#262a30;color:#f3f1ea;font-weight:700;font-size:16px;position:relative}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:#1b1e22}
+.chips button.done::after{content:"";position:absolute;right:4px;top:4px;width:8px;height:8px;border-radius:50%;background:#43c47a}
+</style>
+<header class="top"><h1>複線図トレーニング</h1><p>第二種電気工事士 技能試験</p><div class="tabs" id="tabs"><button class="on" data-v="fk">複線図 No.1〜13</button><button data-v="dr">欠陥ドリル</button></div><nav class="chips" id="chips"></nav></header>
+<style>
+main{max-width:760px;margin:0 auto;padding:12px max(3vw,10px) 40px}
+.q h2{font-size:21px;line-height:1.3;margin:4px 0 6px;text-wrap:balance}
+.cond{background:var(--card);border:1px solid var(--line);border-left:6px solid #1b1e22;border-radius:10px;padding:8px 12px 8px 10px;margin:6px 0 8px;font-size:14px;line-height:1.55}
+.pc .cond{background:#fff;color:#16181b;border-color:#d3d0c7;border-left-color:#1b1e22}.cond b{display:block;font-size:14px;margin-bottom:2px}.cond ol{margin:0;padding-left:1.4em}.cond li{margin:1px 0}.cond .tip{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:13px}
+.sw{display:inline-block;padding:0 6px;border-radius:4px;font-weight:700;border:1px solid #888}.sw.k{background:#1b1b1b;color:#fff}.sw.w{background:#fff;color:#1b1b1b}.sw.r{background:#d4302a;color:#fff}.sw.g{background:#21944a;color:#fff}
+.q .d{font-size:15px;margin:0 0 6px}
+.q .best{font-size:13px;color:var(--mut)}
+.pm{position:fixed;inset:0;z-index:20;background:rgba(10,12,14,.6);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:12px}
+.pm[hidden]{display:none}.pc{background:#fbfaf6;color:#16181b;border-radius:14px;max-width:520px;width:100%;padding:12px 12px 14px}
+.pc header{display:flex;align-items:center;gap:8px;margin-bottom:6px}.pc h3{margin:0;font-size:17px;flex:1}.pc svg{display:block;width:100%;height:auto;background:#fff;border:1px solid #d3d0c7;border-radius:10px}
+.pc .x{height:44px;padding:0 16px;border-radius:10px;border:0;background:#1b1e22;color:#fff;font-weight:700}
+.pc .prob{margin-top:8px;font-size:14px;line-height:1.55}.pc .d{font-size:14px;margin:6px 0}
+.prob{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0 0;font-size:14px;line-height:1.55}
+.prob h4{margin:0 0 4px;font-size:14px}.prob div{padding:3px 0;border-top:1px dashed var(--line)}.prob div:first-of-type{border-top:0}.prob b{display:inline-block;min-width:4.8em}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0}
+.cl{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.cl i{width:24px;height:24px;border-radius:50%;display:block;border:1.5px solid #888}
+.cl.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.tb{height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:14px;font-weight:700}
+.tb.on{background:var(--ng);border-color:var(--ng);color:#fff}
+.tm{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700;font-size:15px}
+.paper{background:#fbfaf6;border-radius:14px;border:1px solid var(--line);overflow:hidden;position:relative;touch-action:manipulation}
+.paper svg{display:block;width:100%;height:auto}
+.mode{font-size:13px;font-weight:700;color:var(--mut);margin:0 0 4px}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.acts button{min-height:50px;border-radius:12px;border:0;font-weight:900;font-size:15px;line-height:1.2;padding:4px;background:var(--card);border:1.5px solid var(--line)}
+.acts .go{background:var(--acc);border-color:var(--acc);color:#1b1e22}
+.res{border-radius:12px;padding:12px 14px;margin:8px 0;background:var(--card);border-left:6px solid var(--line);font-size:15px}
+.res.ok{border-color:var(--ok)}.res.ng{border-color:var(--ng)}.res.hint{border-color:var(--acc)}
+.res b{display:block;font-size:17px;margin-bottom:2px}
+.res ul{margin:4px 0 0;padding-left:1.2em}
+.note{font-size:13px;color:var(--mut);margin:10px 0}
+details{background:var(--card);border-radius:12px;padding:10px 14px;margin:10px 0;border:1px solid var(--line)}
+summary{font-weight:700;cursor:pointer;min-height:28px}
+details ol{margin:6px 0;padding-left:1.3em;font-size:15px}
+.sl h3{font-size:18px;margin:18px 0 4px}
+.jt{background:var(--card);border-radius:12px;padding:10px 12px;margin:6px 0;border:1px solid var(--line)}
+.jt .h{font-size:14px}.jt .h em{font-style:normal;font-weight:900;background:#1b1e22;color:#fff;border-radius:6px;padding:0 7px;margin-right:6px}
+.jt .g{font-size:13px;color:var(--mut)}
+.ops{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ops button{min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:transparent;font-size:14px}
+.ops button.r{background:var(--ok);border-color:var(--ok);color:#fff}.ops button.x{background:var(--ng);border-color:var(--ng);color:#fff}
+</style>
+<main id="fk">
+<section class="q"><h2 id="ttl"></h2><div class="cond" id="cond"></div><p class="d" id="dsc"></p><div class="best" id="best"></div></section>
+<div class="bar" id="bar"></div>
+<div class="mode" id="mode"></div><div class="paper"><svg id="cv" viewBox="0 0 360 640" aria-label="配線キャンバス"></svg></div>
+<div class="acts"><button id="pq">問題</button><button id="hint">ヒント</button><button id="ans">正解を見る</button><button class="go" id="chk">判定する</button></div>
+<div id="out"></div>
+<details><summary>使い方と複線図の手順</summary><ol>
+<li>「問題」ボタンで問題図（どの器具がどのボックスに何本でつながるか）を見てから配線します。</li>
+<li>器具の端子（丸）→ボックスの接続点（点線の円の中の小さな丸）→別の器具の端子、とタップしてつなぎます。同じ線は1つの接続点にまとめ、ボックスどうしは接続点から接続点へつなぎます。消しゴムで線や端子をタップすると消せます。</li>
+<li>器具どうしを直接つないでよいのは、同じ連用枠内のわたり線と、端子台に直接つなぐ線（屋外灯・接地線・200Vコンセントなど）だけです。</li>
+<li>スイッチ類の器具をタップすると切り替わり、つながっていれば電球が黄色く点きます。</li>
+<li>描く順番：①電源の白→各照明の受金・W側、コンセントのW側　②電源の黒→スイッチ、コンセント　③スイッチ→照明（戻り線）。</li>
+<li>色のルール：接地側は白、電源からスイッチ・コンセントまでの非接地側は黒、接地線は緑。戻り線・3路の線は黒・白・赤どれでも可。</li>
+<li>判定は「回路として正しく動くか」と「色」を見ます。3路・パイロットランプなどの別解もOK。</li></ol></details>
+<section class="sl" id="sl"></section>
+<div class="pm" id="pm" hidden><div class="pc"><header><h3 id="pt"></h3><button class="x" id="px">閉じる</button></header><svg id="psv" viewBox="-22 22 404 590" aria-label="問題図"></svg><div class="d" id="pd"></div><div class="prob" id="prob"></div><p class="note">図記号はJIS C 0303に準拠した書き方（○に斜線＝VVF用ジョイントボックス、□に×＝アウトレットボックス、丸の下側を塗りつぶした記号＝コンセント、●＝スイッチ、●3/●4＝3路/4路、●H＝位置表示灯内蔵、▲＝リモコンリレー、Ⓡ＝ランプレセプタクル、○に□＝引掛シーリング、⊗＝確認表示灯・電源表示灯）。ケーブルの種類は練習用の想定を含みます。</p></div></div>
+<p class="note">器具の配置・ケーブル・ボックスの割り当ては、令和8年度の公表候補問題をもとにした練習用の想定です。本番は当日の配線図と施工条件（スリーブかコネクタか等）に従ってください。</p>
+</main>
+<section id="dr" hidden><p class="note" style="margin:0 0 6px">器具のイラストを見て「OKか、一発アウトの欠陥か」を答えます。基準は電気技術者試験センター「欠陥の判断基準」（カッコ内は項目番号）。</p><nav class="dcat" id="dcat"></nav><div id="dq"></div></section>
+<script>
+{
+const TY={src1:{k:'src',t:[['L','L'],['N','N']]},src3:{k:'src',t:[['R','R'],['S','S'],['T','T']]},src200:{k:'src',t:[['X','X'],['Y','Y'],['E','E']]},gnd:{k:'gnd',t:[['E','E']]},
+sw:{k:'sw',t:[['a','●'],['b','']]},ry:{k:'sw',t:[['a',''],['b','']]},sw3:{k:'sw3',t:[['0','0'],['1','1'],['3','3']]},sw4:{k:'sw4',t:[['1','1'],['2','2'],['3','3'],['4','4']]},
+R:{k:'load',t:[['W','受金'],['L','中心']]},CL:{k:'load',t:[['W','W'],['L','L']]},LX:{k:'load',t:[['W','白'],['L','黒']]},
+O:{k:'out',t:[['L','L'],['W','W']]},OE:{k:'out',t:[['L','L'],['W','W'],['E','E']]},O200:{k:'out200',t:[['X','X'],['Y','Y'],['E','E']]},
+PL:{k:'pl',t:[['a',''],['b','']]},TS:{k:'ts',t:[['S1','S1'],['S2','S2'],['L1','L1']]},AU:{k:'au',t:[['1','1'],['2','2'],['3','3']]},M3:{k:'m3',t:[['R','R'],['S','S'],['T','T']]}};
+const SRC=['P','src1','電源','1φ2W 100V',60,60,'P'];
+const PB=[
+{no:1,cab:{P:'EM-EEF2.0-2C'},ttl:'位置表示灯内蔵スイッチで3灯を3点滅',d:'電源はEM-EEF2.0-2C。イは位置表示灯内蔵スイッチ（OFFで表示灯が点く）。結線は普通の片切スイッチと同じで、3つは連用の黒わたり線で共通に。ハは蛍光灯（施工省略）。',
+boxes:{A:[120,330],B:[270,330]},links:[['A','B',1.6]],groups:{P:['A',2],C1:['A',1.6],S:['A',1.6],R:['B',1.6],F:['B',1.6]},
+devs:[SRC,['C1','CL','シーリング','イ',180,60,'C1'],['R','R','レセプタクル','ロ',300,60,'R'],['F','LX','蛍光灯','ハ・施工省略',300,200,'F'],['s1','sw','スイッチ','イ(位置表示灯)',55,520,'S'],['s2','sw','スイッチ','ロ',155,520,'S'],['s3','sw','スイッチ','ハ',250,520,'S']],
+nets:[['N','接地側','w','P.N C1.W R.W F.W'],['L','非接地側','k','P.L s1.a s2.a s3.a'],['r1','イの戻り','r','s1.b C1.L'],['r2','ロの戻り','r','s2.b R.L'],['r3','ハの戻り','r','s3.b F.L']],
+ctrl:{C1:['sw','s1'],R:['sw','s2'],F:['sw','s3']}},
+{no:2,ttl:'パイロットランプ常時点灯とコンセント',d:'確認表示灯（パイロットランプ）は常時点灯。スイッチイで2つのイ灯（1つは施工省略）を点滅。2口コンセントは常時通電で、送り配線は器具の端子を使う。',
+boxes:{A:[110,330],B:[260,330]},links:[['A','B',1.6]],groups:{P:['A',2],R1:['A',1.6],R2:['B',1.6],S:['B',1.6],O:['B',1.6]},
+devs:[SRC,['R1','R','レセプタクル','イ',180,60,'R1'],['R2','LX','照明','イ・施工省略',300,190,'R2'],['s1','sw','スイッチ','イ',60,520,'S'],['PL','PL','確認表示灯','常時点灯',160,520,'S'],['O','O','コンセント','2口',270,520,'O']],
+nets:[['N','接地側','w','P.N R1.W R2.W PL.b O.W'],['L','非接地側','k','P.L s1.a PL.a O.L'],['r','イの戻り','r','s1.b R1.L R2.L']],
+ctrl:{R1:['sw','s1'],R2:['sw','s1'],PL:['always']}},
+{no:3,cab:{DG:'IV1.6（緑）'},ttl:'タイムスイッチ（端子台）と接地',d:'タイムスイッチは端子台で代用。S1・S2はモーター用の電源、接点はS1–L1間でL1が負荷側。イ＝引掛シーリング、ロ＝ランプレセプタクル。接地極付コンセントの接地は緑で接地極へ。',
+boxes:{A:[120,330],B:[265,330]},links:[['A','B',1.6]],groups:{P:['A',1.6],T:['A',1.6],C:['A',1.6],S:['B',1.6],R:['B',1.6],O:['B',1.6]},
+devs:[SRC,['T','TS','タイムスイッチ','端子台で代用',190,60,'T'],['R','R','レセプタクル','ロ',300,60,'R'],['C','CL','シーリング','イ',60,190,'C'],['s','sw','スイッチ','ロ',90,520,'S'],['O','OE','コンセント','接地極付',210,520,'O'],['G','gnd','接地極','施工省略',318,430,null]],
+nets:[['N','接地側','w','P.N T.S2 C.W R.W O.W'],['L','非接地側','k','P.L T.S1 s.a O.L'],['r1','イ（タイムスイッチ出力）','r','T.L1 C.L'],['r2','ロの戻り','r','s.b R.L'],['E','接地線','g','O.E G.E']],
+ctrl:{C:['sw','T'],R:['sw','s']}},
+{no:4,ttl:'単相100Vと三相200V（電源表示灯）',d:'単相100Vの電灯・コンセント回路と、三相200Vの電動機（施工省略）回路。電源表示灯はS相–T相間。相の色はR赤・S白・T黒。',
+boxes:{A:[110,330],B:[270,330]},links:[],groups:{P:['A',2],C:['A',1.6],S:['A',1.6],P3:['B',2],M:['B',2],PL:['B',1.6]},
+devs:[SRC,['C','CL','シーリング','イ',170,60,'C'],['P3','src3','電源','3φ3W 200V',280,60,'P3'],['PL','PL','電源表示灯','S–T間',290,200,'PL'],['s','sw','スイッチ','イ',60,520,'S'],['O','O','コンセント','',160,520,'S'],['M','M3','電動機','施工省略',272,520,'M']],
+nets:[['N','接地側','w','P.N C.W O.W'],['L','非接地側','k','P.L s.a O.L'],['r','イの戻り','r','s.b C.L'],['R','R相','r','P3.R M.R'],['S','S相','w','P3.S M.S PL.a'],['T','T相','k','P3.T M.T PL.b']],
+ctrl:{C:['sw','s'],PL:['ST']}},
+{no:5,cab:{DO2:'VVF2.0-3C'},ttl:'単相100Vと単相200Vコンセント',d:'100V側は1つのジョイントボックスで接続。イ＝蛍光灯（施工省略）、ロ＝ランプレセプタクル。200Vの接地極付コンセントは端子台から2.0mm 3心（黒・白・緑）で直接つなぐ。',
+boxes:{A:[150,340]},links:[],groups:{P:['A',2],R:['A',1.6],F:['A',1.6],S:['A',1.6]},
+devs:[SRC,['R','R','レセプタクル','ロ',170,60,'R'],['P2','src200','電源 200V','端子台',290,60,null],['O2','O200','コンセント','250V接地極付',290,200,null,1],['F','LX','蛍光灯','イ・施工省略',60,200,'F'],['s1','sw','スイッチ','イ',55,520,'S'],['s2','sw','スイッチ','ロ',150,520,'S'],['O','O','コンセント','',245,520,'S']],
+nets:[['N','接地側','w','P.N F.W R.W O.W'],['L','非接地側','k','P.L s1.a s2.a O.L'],['r1','イの戻り','r','s1.b F.L'],['r2','ロの戻り','r','s2.b R.L'],['X','200V（黒）','k','P2.X O2.X'],['Y','200V（白）','w','P2.Y O2.Y'],['E','接地線','g','P2.E O2.E']],
+ctrl:{F:['sw','s1'],R:['sw','s2']}},
+{no:6,ttl:'3路スイッチ2個で2か所点滅',d:'3路スイッチAとBで引掛シーリング2灯（1灯は施工省略）を2か所から点滅。0が共通端子、1・3が切替端子。露出形コンセントは常時通電。',
+boxes:{A:[110,330],B:[260,330]},links:[['A','B',1.6]],groups:{C1:['A',1.6],C2:['A',1.6],SA:['A',1.6],P:['B',1.6],O:['B',1.6],SB:['B',1.6]},
+devs:[['C1','CL','シーリング','',60,60,'C1'],['C2','LX','照明','施工省略',175,60,'C2'],['P','src1','電源','1φ2W 100V',300,60,'P'],['O','O','コンセント','露出形',300,200,'O'],['a','sw3','3路スイッチ','A',70,520,'SA'],['b','sw3','3路スイッチ','B',280,520,'SB']],
+nets:[['N','接地側','w','P.N O.W C1.W C2.W'],['L','非接地側','k','P.L b.0 O.L'],['t1','切替1','r','b.1 a.1'],['t3','切替3','k','b.3 a.3'],['r','照明の戻り','r','a.0 C1.L C2.L']],
+ctrl:{C1:['multi',['a','b']],C2:['multi',['a','b']]}},
+{no:7,ttl:'3路2個＋4路1個で3か所点滅',d:'3路A→4路→3路Bの順に切替線を渡す。4路は1・2・3・4のうち、3路Aからの2本と3路Bへの2本を正しい側につなぐ。ランプレセプタクル2灯（1灯は施工省略）。',
+boxes:{A:[90,330],B:[250,330,1]},links:[['A','B',1.6]],groups:{P:['A',2],SA:['A',1.6],S4:['B',1.6],SB:['B',1.6],R1:['B',1.6],R2:['B',1.6]},
+devs:[SRC,['R1','R','レセプタクル','',180,60,'R1'],['R2','LX','照明','施工省略',300,60,'R2'],['a','sw3','3路スイッチ','A',60,520,'SA'],['c','sw4','4路スイッチ','',182,520,'S4'],['b','sw3','3路スイッチ','B',304,520,'SB']],
+nets:[['N','接地側','w','P.N R1.W R2.W'],['L','非接地側','k','P.L a.0'],['t1','A→4路（1）','r','a.1 c.1'],['t3','A→4路（3）','k','a.3 c.3'],['u1','4路→B（2）','r','c.2 b.1'],['u3','4路→B（4）','k','c.4 b.3'],['r','照明の戻り','r','b.0 R1.L R2.L']],
+ctrl:{R1:['multi',['a','c','b']],R2:['multi',['a','c','b']]}},
+{no:8,cab:{P:'VVR2.0-2C'},ttl:'リモコンリレーで3灯を点滅',d:'リモコンリレー3個は端子台で代用（リモコンスイッチ・変圧器側は施工省略）。リレーイ→引掛シーリング イ、ロ→ランプレセプタクル ロ、ハ→引掛シーリング ハ（施工省略）。電源はVVR2.0-2C。',
+boxes:{A:[165,330,1]},links:[],groups:{P:['A',2],C1:['A',1.6],R:['A',1.6],C3:['A',1.6],Y1:['A',1.6],Y2:['A',1.6],Y3:['A',1.6]},
+devs:[['P','src1','電源','VVR2.0-2C',60,60,'P'],['C1','CL','シーリング','イ',170,60,'C1'],['R','R','レセプタクル','ロ',285,60,'R'],['C3','LX','シーリング','ハ・施工省略',290,200,'C3'],['y1','ry','リモコンリレー','イ',55,520,'Y1'],['y2','ry','リモコンリレー','ロ',150,520,'Y2'],['y3','ry','リモコンリレー','ハ',245,520,'Y3']],
+nets:[['N','接地側','w','P.N C1.W R.W C3.W'],['L','非接地側','k','P.L y1.a y2.a y3.a'],['r1','イの戻り','r','y1.b C1.L'],['r2','ロの戻り','r','y2.b R.L'],['r3','ハの戻り','r','y3.b C3.L']],
+ctrl:{C1:['sw','y1'],R:['sw','y2'],C3:['sw','y3']}},
+{no:9,cab:{DG:'IV1.6（緑）'},ttl:'EET（接地端子付コンセント）を含む回路',d:'電源とEETは2.0mmでボックスBを通る。EETの接地端子は緑で接地極へ（W端子に入れない）。スイッチでランプレセプタクルと引掛シーリングを点滅（このアプリの想定）。',
+boxes:{A:[100,330],B:[250,330]},links:[['A','B',1.6]],groups:{P:['B',2],E:['B',2],C:['B',1.6],R:['A',1.6],S:['A',1.6]},
+devs:[['R','R','レセプタクル','',60,60,'R'],['C','CL','シーリング','',190,60,'C'],['P','src1','電源','1φ2W 100V',300,60,'P'],['s','sw','スイッチ','',60,520,'S'],['E1','OE','コンセント','EET',250,520,'E'],['G','gnd','接地極','施工省略',318,430,null]],
+nets:[['N','接地側','w','P.N E1.W C.W R.W'],['L','非接地側','k','P.L E1.L s.a'],['r','照明の戻り','r','s.b R.L C.L'],['E','接地線','g','E1.E G.E']],
+ctrl:{R:['sw','s'],C:['sw','s']}},
+{no:10,ttl:'パイロットランプ同時点滅',d:'確認表示灯は同時点滅（照明と並列で、照明が点くと点く）。電源は配線用遮断器から2.0mm。表示灯・スイッチ・コンセントは3個連用。',
+boxes:{A:[170,330]},links:[],groups:{P:['A',2],C:['A',1.6],R:['A',1.6],S:['A',1.6]},
+devs:[['P','src1','電源','配線用遮断器',60,60,'P'],['C','CL','シーリング','イ',175,60,'C'],['R','R','レセプタクル','イ',290,60,'R'],['PL','PL','確認表示灯','同時点滅',55,520,'S'],['s','sw','スイッチ','イ',150,520,'S'],['O','O','コンセント','',245,520,'S']],
+nets:[['N','接地側','w','P.N C.W R.W O.W PL.b'],['L','非接地側','k','P.L s.a O.L'],['r','イの戻り','r','s.b PL.a C.L R.L']],
+ctrl:{C:['sw','s'],R:['sw','s'],PL:['same','C']}},
+{no:11,cab:{F:'E19（IV1.6×3）'},ttl:'ねじなし電線管（E19）',d:'アウトレットボックスからE19にIV1.6を3本（黒・白・赤）通して、スイッチイ＋コンセント（連用）へ。イ＝引掛シーリング、ロ＝ランプレセプタクル。',
+boxes:{A:[170,330,1]},links:[],groups:{P:['A',2],C:['A',1.6],R:['A',1.6],S2:['A',1.6],F:['A',1.6]},
+devs:[SRC,['C','CL','シーリング','イ',175,60,'C'],['R','R','レセプタクル','ロ',290,60,'R'],['s2','sw','スイッチ','ロ',300,200,'S2'],['s1','sw','スイッチ','イ',60,520,'F'],['O','O','コンセント','',160,520,'F']],
+nets:[['N','接地側','w','P.N C.W R.W O.W'],['L','非接地側','k','P.L s1.a O.L s2.a'],['r1','イの戻り','r','s1.b C.L'],['r2','ロの戻り','r','s2.b R.L']],
+ctrl:{C:['sw','s1'],R:['sw','s2']}},
+{no:12,cab:{F:'PF16（IV1.6×3）'},ttl:'合成樹脂製可とう電線管（PF16）',d:'アウトレットボックスからPF16にIV1.6を3本通し、スイッチロ＋コンセント（連用）へ。スイッチイは単独。イ・ロの戻り線は2本ともジョイントボックスへ渡る。',
+boxes:{A:[115,340,1],B:[262,340]},links:[['A','B',1.6]],groups:{P:['A',1.6],S1:['A',1.6],F:['A',1.6],R:['B',1.6],C:['B',1.6]},
+devs:[SRC,['s1','sw','スイッチ','イ',60,200,'S1'],['R','R','レセプタクル','ロ',300,60,'R'],['C','CL','シーリング','イ',300,200,'C'],['s2','sw','スイッチ','ロ',80,520,'F'],['O','O','コンセント','',180,520,'F']],
+nets:[['N','接地側','w','P.N O.W R.W C.W'],['L','非接地側','k','P.L s2.a O.L s1.a'],['r1','イの戻り','r','s1.b C.L'],['r2','ロの戻り','r','s2.b R.L']],
+ctrl:{C:['sw','s1'],R:['sw','s2']}},
+{no:13,cab:{DLT:'VVR1.6-2C',DG:'IV1.6（緑）'},ttl:'自動点滅器（端子台）と屋外灯',d:'自動点滅器は端子台で代用：1＝電源の黒、2＝電源の白、3＝屋外灯へ。屋外灯（施工省略）はVVR1.6-2Cで端子台に直接つなぐ。スイッチイでランプレセプタクル。接地は緑。',
+boxes:{A:[100,340],B:[250,360]},links:[['A','B',1.6]],groups:{P:['A',1.6],TB:['A',1.6],S:['A',1.6],R:['B',1.6],O:['B',1.6]},
+devs:[SRC,['TB','AU','自動点滅器','端子台で代用',180,60,'TB'],['LT','LX','屋外灯','施工省略',305,190,null,1],['R','R','レセプタクル','イ',200,210,'R'],['s','sw','スイッチ','イ',60,520,'S'],['O','OE','コンセント','接地極付',210,520,'O'],['G','gnd','接地極','施工省略',318,440,null]],
+nets:[['N','接地側','w','P.N TB.2 LT.W R.W O.W'],['L','非接地側','k','P.L TB.1 s.a O.L'],['o','屋外灯へ','k','TB.3 LT.L'],['r','イの戻り','r','s.b R.L'],['E','接地線','g','O.E G.E']],
+ctrl:{LT:['sw','TB'],R:['sw','s']}}];
+
+const COL={k:'#1b1b1b',w:'#ffffff',r:'#d4302a',g:'#21944a'},CN={k:'黒',w:'白',r:'赤',g:'緑'};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function OUTSYM(x,y,r,c){const h=r*.48,w=Math.sqrt(r*r-h*h);return`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${c}" stroke-width="1.4"/><path d="M${x-w} ${y+h}A${r} ${r} 0 0 0 ${x+w} ${y+h}Z" fill="${c}"/><path d="M${x-r*.36} ${y-r*.62}V${y+h*.15}M${x+r*.36} ${y-r*.62}V${y+h*.15}" stroke="${c}" stroke-width="1.8"/>`}
+function TP(d,i,up){const n=d.ty.t.length,k=d.ty.t[i][0],c=up?-58:58;if(d.ty.k==='sw3')return{'0':[-20,c],'1':[20,c-14],'3':[20,c+14]}[k];if(d.ty.k==='sw4')return{'1':[-20,c-14],'3':[-20,c+14],'2':[20,c-14],'4':[20,c+14]}[k];return[(i-(n-1)/2)*28,up?-44:44]}
+function icon(d,x,y,c){const k=d.ty.k,t=d.t,S=`stroke="${c}" stroke-width="1.4" fill="none"`,F=`fill="${c}"`;
+ if(k==='src')return'';
+ if(k==='gnd')return`<path d="M${x} ${y-9}V${y}M${x-9} ${y}H${x+9}M${x-6} ${y+4}H${x+6}M${x-3} ${y+8}H${x+3}" ${S}/>`;
+ if(t==='R')return`<circle cx="${x}" cy="${y}" r="9" ${S}/><text x="${x}" y="${y+4}" font-size="11" font-weight="900" text-anchor="middle" fill="${c}">R</text>`;
+ if(t==='CL')return`<circle cx="${x}" cy="${y}" r="9" ${S}/><rect x="${x-3.5}" y="${y-3.5}" width="7" height="7" ${S}/>`;
+ if(t==='LX')return /蛍光灯/.test(d.n1)?`<rect x="${x-13}" y="${y-5}" width="26" height="10" ${S}/><circle cx="${x}" cy="${y}" r="3" ${S}/>`:/屋外/.test(d.n1)?`<circle cx="${x}" cy="${y}" r="8" ${S}/><circle cx="${x}" cy="${y}" r="3" ${F}/>`:`<circle cx="${x}" cy="${y}" r="8" ${S}/><path d="M${x-5.6} ${y-5.6}L${x+5.6} ${y+5.6}M${x+5.6} ${y-5.6}L${x-5.6} ${y+5.6}" ${S}/>`;
+ if(k==='sw'&&t==='ry')return`<path d="M${x} ${y-6}L${x+6} ${y+5}L${x-6} ${y+5}Z" ${F}/>`;
+ if(k==='sw'||k==='sw3'||k==='sw4'){const m=k==='sw3'?'3':k==='sw4'?'4':/位置/.test(d.n2)?'H':'';return`<circle cx="${x-(m?4:0)}" cy="${y}" r="4.5" ${F}/>`+(m?`<text x="${x+3}" y="${y+4}" font-size="11" font-weight="900" fill="${c}">${m}</text>`:'')}
+ if(k==='pl')return`<circle cx="${x}" cy="${y}" r="6.5" ${S}/><path d="M${x-4.5} ${y-4.5}L${x+4.5} ${y+4.5}M${x+4.5} ${y-4.5}L${x-4.5} ${y+4.5}" ${S}/>`;
+ if(k==='out'||k==='out200'){const m=t==='O200'||t==='OE'?(d.n2==='EET'?'ET':'E'):d.n2==='2口'?'2':'';return OUTSYM(x-(m?5:0),y,8.5,c)+(m?`<text x="${x+6}" y="${y+4}" font-size="10" font-weight="900" fill="${c}">${m}</text>`:'')}
+ if(k==='m3')return`<circle cx="${x}" cy="${y}" r="8" ${S}/><text x="${x}" y="${y+4}" font-size="10" font-weight="900" text-anchor="middle" fill="${c}">M</text>`;
+ const m=k==='ts'?'TS':k==='au'?'A':'';return`<rect x="${x-11}" y="${y-6}" width="22" height="12" ${S}/><text x="${x}" y="${y+3.5}" font-size="8.5" font-weight="900" text-anchor="middle" fill="${c}">${m}</text>`}
+function prep(p){p.D={};p.T={};
+ p.devs.forEach(([id,t,n1,n2,x,y,g,up])=>{const ty=TY[t],n=ty.t.length,o={id,t,ty,n1,n2,x,y,g,up:!!up||y>300};
+  const tw=s=>[...s].reduce((a,c)=>a+(c.charCodeAt(0)<256?6.2:10.5),0);o.w=Math.round(Math.max(74,n*28+20,Math.max(tw(n1),tw(n2))+14));
+  o.terms=ty.t.map(([k,l],i)=>{const [dx,dy]=TP(o,i,o.up);return{id:id+'.'+k,k,l,dev:o,x:x+dx,y:y+dy}});
+  o.terms.forEach(t=>p.T[t.id]=t);p.D[id]=o});
+ p.N=p.nets.map(([id,lab,c,s])=>({id,lab,c,terms:s.split(' ')}));
+ p.src=[];p.gnd=[];
+ Object.values(p.D).forEach(d=>{if(d.ty.k==='src')d.terms.forEach(t=>t.k==='E'?p.gnd.push(t.id):p.src.push([t.id,t.k]));if(d.ty.k==='gnd')p.gnd.push(d.terms[0].id)});
+ p.ctl=Object.values(p.D).filter(d=>['sw','sw3','sw4','ts','au'].includes(d.ty.k));
+}
+function slots(p){const A=answer(p);p.S={};
+ Object.entries(p.boxes).forEach(([bx,[x,y]])=>{const js=A.joints.filter(j=>j.box===bx),n=Math.min(8,Math.max(6,js.length+2));
+  for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n,t={id:bx+'#'+i,box:bx,joint:1,x:+(x+28*Math.cos(a)).toFixed(1),y:+(y+28*Math.sin(a)).toFixed(1),l:''};p.T[t.id]=t;p.S[t.id]=t}
+  js.forEach((j,i)=>{j.id=bx+'#'+i;j.x=p.T[j.id].x;j.y=p.T[j.id].y})});
+ p.A=A;p.AW=A.segs.map(s=>({a:s.a.id,b:s.b.id,c:s.c}));
+ const gc={},lc={};p.AW.forEach(w=>{const a=p.T[w.a],b=p.T[w.b];if(a.joint&&b.joint){const k=[a.box,b.box].sort().join('-');lc[k]=(lc[k]||0)+1}else if(a.joint||b.joint){const t=a.joint?b:a;gc[t.dev.g]=(gc[t.dev.g]||0)+1}});
+ const ds=Object.values(p.D);p.CB=Object.entries(p.groups).map(([g,[bx,ga]])=>{const dv=ds.filter(d=>d.g===g);return{g,bx,ga,n:gc[g]||0,dv,x:dv.reduce((a,d)=>a+d.x,0)/dv.length,y:dv.reduce((a,d)=>a+d.y,0)/dv.length}});
+ p.LC=p.links.map(([a,b,ga])=>({a,b,ga,n:lc[[a,b].sort().join('-')]||0}));
+ p.DR=[];p.AW.forEach(w=>{const a=p.T[w.a],b=p.T[w.b];if(!a.joint&&!b.joint&&a.dev!==b.dev&&(!a.dev.g||!b.dev.g)&&!p.DR.some(r=>r[0]===a.dev&&r[1]===b.dev||r[0]===b.dev&&r[1]===a.dev))p.DR.push([a.dev,b.dev])})}
+function relayout(p){const ds=Object.values(p.D),bk=Object.keys(p.boxes);
+ bk.forEach((b,i)=>{p.boxes[b][0]=bk.length===1?180:(i?258:102);p.boxes[b][1]=310});
+ const bot=d=>['sw','sw3','sw4','out','m3'].includes(d.ty.k),R={t:[],b:[]};
+ Object.keys(p.groups).map(g=>{const dv=ds.filter(d=>d.g===g).sort((a,b)=>a.x-b.x);return{dv,bi:bk.indexOf(p.groups[g][0]),x0:dv[0].x,b:dv.some(bot)}}).sort((a,b)=>a.bi-b.bi||a.x0-b.x0).forEach(o=>R[o.b?'b':'t'].push(...o.dv));
+
+ const pos=(d,x,y,up)=>{d.x=Math.round(x);d.y=y;d.up=up;d.terms.forEach((t,i)=>{const [dx,dy]=TP(d,i,up);t.x=d.x+dx;t.y=y+dy})};
+ [['t',62,false],['b',540,true]].forEach(([k,y,up])=>{const it=R[k],W=it.reduce((a,d)=>a+d.w,0),g=Math.max(4,(356-W)/(it.length+1));let x=2+g;it.forEach(d=>{pos(d,x+d.w/2,y,up);x+=d.w+g})});
+ const used={},sd=ds.filter(d=>!d.g).sort((a,b)=>(b.ty.k==='src')-(a.ty.k==='src'));sd.forEach(d=>{if(d.ty.k==='src'){pos(d,356-d.w/2,180,false);return}
+  const r=p.DR.find(r=>r.includes(d)),q=r[0]===d?r[1]:r[0];if(!q.g){pos(d,356-d.w/2,q.y+150,true);return}
+  const top=q.y<300,k=top?'t':'b';pos(d,356-d.w/2,(top?200:430)+(used[k]||0),top);used[k]=(used[k]||0)+(top?80:-80)});
+ Object.values(p.S).forEach(s=>{const [x,y]=p.boxes[s.box],i=+s.id.split('#')[1],n=Object.values(p.S).filter(o=>o.box===s.box).length,a=-Math.PI/2+i*2*Math.PI/n;s.x=+(x+28*Math.cos(a)).toFixed(1);s.y=+(y+28*Math.sin(a)).toFixed(1)});
+ p.A.joints.forEach(j=>{j.x=p.T[j.id].x;j.y=p.T[j.id].y})}
+PB.forEach(p=>{prep(p);slots(p);relayout(p)});
+function cts(d,s){const i=d.id+'.';switch(d.ty.k){case'sw':return s?[[i+'a',i+'b']]:[];case'sw3':return[[i+'0',i+(s?'3':'1')]];
+ case'sw4':return s?[[i+'1',i+'4'],[i+'3',i+'2']]:[[i+'1',i+'2'],[i+'3',i+'4']];case'ts':return s?[[i+'S1',i+'L1']]:[];case'au':return s?[[i+'1',i+'3']]:[]}return[]}
+function net(p,ws,s){const par={};Object.keys(p.T).forEach(k=>par[k]=k);
+ const f=x=>par[x]===x?x:(par[x]=f(par[x])),u=(a,b)=>{par[f(a)]=f(b)};
+ ws.forEach(w=>u(w.a,w.b));if(s)p.ctl.forEach(d=>cts(d,s[d.id]).forEach(([a,b])=>u(a,b)));
+ const ph={};let short=false;
+ p.src.forEach(([t,k])=>{const r=f(t);if(ph[r]&&ph[r]!==k)short=true;else ph[r]=k});
+ p.gnd.forEach(t=>{const r=f(t);if(ph[r]&&ph[r]!=='G')short=true;else ph[r]='G'});
+ return{f,short,P:t=>ph[f(t)]}}
+const on=(n,a,b)=>{const x=n.P(a),y=n.P(b);return(x==='L'&&y==='N')||(x==='N'&&y==='L')};
+const lit=(n,d)=>on(n,d.terms[0].id,d.terms[1].id);
+const nm=d=>d.n1+(d.n2?' '+d.n2:'');
+const stl=(d,v)=>({sw:v?'ON':'OFF',sw3:v?'0–3':'0–1',sw4:v?'交差':'平行',ts:v?'ON':'OFF',au:v?'暗い':'明るい'})[d.ty.k];
+function states(p){const r=[],n=p.ctl.length;for(let m=0;m<1<<n;m++){const s={};p.ctl.forEach((d,i)=>s[d.id]=!!(m>>i&1));r.push(s)}return r}
+function check(p,ws){const E=[],add=m=>{if(!E.includes(m))E.push(m)},n0=net(p,ws,null),P=n0.P;
+ if(n0.short)add('ショート：スイッチを通らずに電源どうし（または接地線）がつながっています');
+ Object.values(p.D).forEach(d=>{const i=d.id+'.',k=d.ty.k;
+  if(k==='load'&&P(i+'W')!=='N')add(`${nm(d)}：「${d.terms[0].l}」側が電源の白（接地側）に直接つながっていません`);
+  if(k==='out'){if(P(i+'L')!=='L'||P(i+'W')!=='N')add(`${nm(d)}：W側に電源の白、反対側に電源の黒が直接来ていません`);if(d.terms[2]&&P(i+'E')!=='G')add(`${nm(d)}：接地端子が接地極につながっていません`)}
+  if(k==='out200'){const a=P(i+'X'),b=P(i+'Y');if(!(a&&b&&a!==b&&'XY'.includes(a)&&'XY'.includes(b)))add(`${nm(d)}：200Vの2本（X・Y）がつながっていません`);if(P(i+'E')!=='G')add(`${nm(d)}：接地極が接地線につながっていません`)}
+  if(k==='m3'&&['R','S','T'].some(x=>P(i+x)!==x))add(`${nm(d)}：R・S・Tがそれぞれ電源の同じ相につながっていません`);
+  if(k==='ts'&&(P(i+'S1')!=='L'||P(i+'S2')!=='N'))add(`${nm(d)}：S1に電源の黒、S2に電源の白をつなぎます（モーター用）`);
+  if(k==='au'&&(P(i+'1')!=='L'||P(i+'2')!=='N'))add(`${nm(d)}：1に電源の黒、2に電源の白をつなぎます`)});
+ Object.entries(p.ctrl).forEach(([id,c])=>{const d=p.D[id];
+  if(c[0]==='always'&&!lit(n0,d))add(`${nm(d)}：常時点灯になっていません（電源の黒と白の間に直接入れる）`);
+  if(c[0]==='ST'){const a=P(id+'.a'),b=P(id+'.b');if(!((a==='S'&&b==='T')||(a==='T'&&b==='S')))add(`${nm(d)}：S相とT相の間につながっていません`)}});
+ const base={};
+ for(const s of states(p)){const n=net(p,ws,s);
+  if(n.short&&!n0.short){add(`ショート：${p.ctl.map(d=>(d.n2||d.n1)+' '+stl(d,s[d.id])).join('、')} のとき電源の黒と白がつながります`);break}
+  Object.entries(p.ctrl).forEach(([id,c])=>{const d=p.D[id],o=lit(n,d)?1:0;
+   if(c[0]==='sw'&&o!==(s[c[1]]?1:0))add(`${nm(d)}：${nm(p.D[c[1]])}で正しく点滅しません`);
+   if(c[0]==='multi'){const x=c[1].reduce((a,k)=>a^(s[k]?1:0),0)^o;if(!(id in base))base[id]=x;else if(x!==base[id])add(`${nm(d)}：${c[1].map(k=>nm(p.D[k])).join('・')}のどれを切り替えても点滅する回路になっていません`)}
+   if(c[0]==='same'&&o!==(lit(n,p.D[c[1]])?1:0))add(`${nm(d)}：${nm(p.D[c[1]])}と同時に点滅していません`)})}
+ return E}
+function rules(p,ws){const E=[],add=m=>{if(!E.includes(m))E.push(m)},bx=d=>p.groups[d.g][0];
+ ws.forEach(w=>{const a=p.T[w.a],b=p.T[w.b];
+  if(!a.joint&&!b.joint){if(a.dev.g&&b.dev.g&&a.dev.g!==b.dev.g)add(`${nm(a.dev)}と${nm(b.dev)}を直接つないでいます。電線どうしの接続はボックスの接続点（小さな丸）で`);return}
+  if(a.joint&&b.joint){if(a.box===b.box)add(`ボックス${a.box}の中で接続点どうしをつないでいます。同じ線は1つの接続点にまとめます`);else if(!p.links.some(l=>l.includes(a.box)&&l.includes(b.box)))add(`ボックス${a.box}とボックス${b.box}の間にはケーブルがありません`);return}
+  const t=a.joint?b:a,j=a.joint?a:b;if(!t.dev.g)add(`${nm(t.dev)}はボックスを通さず、相手の端子に直接つなぎます`);else if(bx(t.dev)!==j.box)add(`${nm(t.dev)}のケーブルはボックス${bx(t.dev)}に入ります`)});
+ Object.values(p.S).forEach(s=>{if(ws.filter(x=>x.a===s.id||x.b===s.id).length===1)add(`ボックス${s.box}に線が1本しかない接続点があります`)});
+ return E}
+function ujoints(p,ws){const n=net(p,ws,null),r=[];
+ Object.values(p.S).forEach(s=>{const w=ws.filter(x=>x.a===s.id||x.b===s.id);if(w.length<2)return;
+  const g=w.map(x=>{const o=p.T[x.a===s.id?x.b:x.a];if(o.joint){const l=p.links.find(l=>l.includes(s.box)&&l.includes(o.box));return l?l[2]:1.6}return o.dev.g?p.groups[o.dev.g][1]:1.6});
+  const ph=n.P(s.id);r.push({box:s.box,id:s.id,x:s.x,y:s.y,g,lab:{N:'接地側',L:'非接地側',G:'接地線',R:'R相',S:'S相',T:'T相'}[ph]||'戻り線・切替線',c:{N:'w',L:'k',G:'g',R:'r',S:'w',T:'k'}[ph]})});
+ r.forEach((j,i)=>j.n=i+1);return r}
+function colors(p,ws){const n=net(p,ws,null),E=[],add=m=>{if(!E.includes(m))E.push(m)};
+ const need={N:['w','接地側（電源の白とつながる線）はすべて白'],L:['k','電源から点滅器・コンセントまでの非接地側はすべて黒'],G:['g','接地線は緑'],R:['r','R相は赤'],S:['w','S相は白'],T:['k','T相は黒']};
+ ws.forEach(w=>{const ph=n.P(w.a);if(ph==='X'||ph==='Y'){if(!'kw'.includes(w.c))add('200Vの2本は黒と白');return}
+  if(need[ph]){if(w.c!==need[ph][0])add(need[ph][1])}else if(w.c==='g')add('緑は接地線にだけ使います')});return E}
+function sleeve(g){const a=g.filter(x=>x>=2).length,b=g.length-a;
+ if(a===0)return b===2?0:b<=4?1:2;if(a===1)return b<=2?1:2;if(a===2)return b===0?1:2;return 2}
+const SLV=['小スリーブ・刻印○','小スリーブ・刻印小','中スリーブ・刻印中'];
+function answer(p){const segs=[],J={},list=[];
+ const sides=p.links.map((l,li)=>{const S=new Set([l[0]]),q=[l[0]];while(q.length){const x=q.pop();p.links.forEach((m,mi)=>{if(mi===li)return;const y=m[0]===x?m[1]:m[1]===x?m[0]:null;if(y&&!S.has(y)){S.add(y);q.push(y)}})}return S});
+ p.N.forEach(nt=>{const by={};
+  nt.terms.forEach((id,i)=>{const d=p.T[id].dev;if(!d.g){segs.push({a:id,b:nt.terms[i?i-1:1],c:nt.c});return}const bx=p.groups[d.g][0];by[bx]=by[bx]||{};(by[bx][d.g]=by[bx][d.g]||[]).push(id)});
+  const bs=Object.keys(by),cr=p.links.filter((l,li)=>bs.some(b=>sides[li].has(b))&&bs.some(b=>!sides[li].has(b))),inv=new Set(bs);
+  cr.forEach(l=>{inv.add(l[0]);inv.add(l[1])});
+  inv.forEach(bx=>{const gs=by[bx]||{},gl=Object.keys(gs),ls=cr.filter(l=>l[0]===bx||l[1]===bx);let j=null;
+   if(gl.length+ls.length>=2){j={box:bx,net:nt,g:[...gl.map(g=>p.groups[g][1]),...ls.map(l=>l[2])]};J[bx+'|'+nt.id]=j;list.push(j)}
+   gl.forEach(g=>{const t=gs[g];if(j)segs.push({a:j,b:t[0],c:nt.c});for(let k=1;k<t.length;k++)segs.push({a:t[k-1],b:t[k],c:nt.c})})});
+  cr.forEach(l=>segs.push({a:J[l[0]+'|'+nt.id],b:J[l[1]+'|'+nt.id],c:nt.c}))});
+ list.sort((a,b)=>a.box<b.box?-1:a.box>b.box?1:0).forEach((j,i)=>{j.n=i+1;j.lab=j.net.lab;j.c=j.net.c});
+ return{segs:segs.map(s=>({a:typeof s.a==='string'?p.T[s.a]:s.a,b:typeof s.b==='string'?p.T[s.b]:s.b,c:s.c})),joints:list}}
+
+let passed=false,cur=store.get('fk-cur',0),wires=[],hist=[],sel=null,color='k',erase=false,st={},showAns=false,t0=null,tick=null,quiz={},msg='';
+const solved=store.get('fk-solved',{}),$=s=>document.querySelector(s),cv=$('#cv');
+const wpath=(a,b,i)=>{const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,o=((i%3)-1)*12;return`M${a.x} ${a.y}Q${mx-dy/l*o} ${my+dx/l*o} ${b.x} ${b.y}`};
+const stroke=(d,c,extra='')=>(c==='w'?`<path d="${d}" stroke="#7d7d7d" stroke-width="5.5" fill="none"/>`:'')+`<path d="${d}" stroke="${COL[c]}" stroke-width="${c==='w'?3:3.5}" fill="none" stroke-linecap="round" ${extra}/>`;
+function cbl(p,g,n,ga){const o=(p.cab||{})[g];if(o)return o;const G=ga>=2?'2.0':'1.6';return n<=3?`VVF${G}-${n}C`:n===4?`VVF${G}-2C×2`:`VVF${G}-3C+2C`}
+function playout(p){const ds=Object.values(p.D),bk=Object.keys(p.boxes),Q={},B={};
+ bk.forEach((b,i)=>B[b]=bk.length===1?[180,300]:[i?255:105,300]);
+ const bot=d=>['sw','sw3','sw4','out','m3'].includes(d.ty.k);
+ const gl=Object.keys(p.groups).map(g=>{const dv=ds.filter(d=>d.g===g).sort((a,b)=>a.x-b.x);return{dv,bi:bk.indexOf(p.groups[g][0]),x0:dv[0].x,b:dv.some(bot)}}).sort((a,b)=>a.bi-b.bi||a.x0-b.x0);
+ const R={t:gl.filter(o=>!o.b).map(o=>o.dv),b:gl.filter(o=>o.b).map(o=>o.dv)};
+ const side=ds.filter(d=>!d.g&&d.ty.k!=='src');ds.filter(d=>!d.g&&d.ty.k==='src').forEach(d=>R.t.push([d]));
+ for(const [k,y] of[['t',92],['b',512]]){const it=R[k],n=it.reduce((a,x)=>a+x.length,0),u=Math.min(70,(side.length?300:344)/Math.max(n,1));let x=(side.length?160:180)-n*u/2+u/2;
+  it.forEach(a=>a.forEach(d=>{Q[d.id]=Object.assign(Object.create(d),{x,y});x+=u}))}
+ const used={};side.forEach(d=>{const pr=p.DR.find(r=>r.includes(d)),q=Q[(pr[0]===d?pr[1]:pr[0]).id],y0=q&&q.y<300?200:410,k=y0+(used[y0]||0);used[y0]=(used[y0]||0)+(y0<300?75:-75);Q[d.id]=Object.assign(Object.create(d),{x:328,y:k})});
+ return{Q,B}}
+function sym(p,d){const x=d.x,y=d.y,k=d.ty.k,t=d.t,lt=(s,dx,dy,a='middle',fs=9.5,fw=400)=>`<text x="${x+dx}" y="${y+dy}" text-anchor="${a}" font-size="${fs}" font-weight="${fw}">${esc(s)}</text>`,
+ om=/施工省略/.test(d.n2),code=(d.n2.match(/^([イロハ])/)||[])[1]||(/^[AB]$/.test(d.n2)?d.n2:''),S='stroke="#16181b" stroke-width="1.4"',C=c=>c?lt(c,-9,-7,'end',12,900):'',nm2=s=>lt(s,0,22)+(om?lt('施工省略',0,33):'');
+ if(k==='src')return lt(d.n1,0,-6,'middle',11,900)+lt(d.n2,0,7,'middle',9.5)+`<line x1="${x-30}" y1="${y+14}" x2="${x+30}" y2="${y+14}" ${S}/>`;
+ if(k==='gnd')return `<line x1="${x}" y1="${y-10}" x2="${x}" y2="${y}" ${S}/><line x1="${x-9}" y1="${y}" x2="${x+9}" y2="${y}" ${S}/><line x1="${x-6}" y1="${y+4}" x2="${x+6}" y2="${y+4}" ${S}/><line x1="${x-3}" y1="${y+8}" x2="${x+3}" y2="${y+8}" ${S}/>`+lt('E',12,4,'start',11,700)+lt('接地極',0,22)+lt('施工省略',0,33);
+ if(k==='sw'||k==='sw3'||k==='sw4'){if(t==='ry')return `<path d="M${x} ${y-6}L${x+6} ${y+5}L${x-6} ${y+5}Z" fill="#16181b"/>`+C(code)+nm2('リモコンリレー');
+  const m=k==='sw3'?'3':k==='sw4'?'4':/位置/.test(d.n2)?'H':'';return `<circle cx="${x}" cy="${y}" r="4.5" fill="#16181b"/>`+(m?lt(m,6,-5,'start',11,700):'')+C(code)+nm2(k==='sw'?'スイッチ':d.n1)}
+ if(k==='load'){const fl=/蛍光灯/.test(d.n1),r=8;let h=fl?`<rect x="${x-15}" y="${y-5}" width="30" height="10" fill="#fff" ${S}/><circle cx="${x}" cy="${y}" r="3.5" fill="#fff" ${S}/>`:`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" ${S}/>`+
+  (t==='R'?lt('R',0,3.5,'middle',9.5,900):t==='CL'?`<rect x="${x-3.5}" y="${y-3.5}" width="7" height="7" fill="none" ${S}/>`:/屋外/.test(d.n1)?`<circle cx="${x}" cy="${y}" r="3.5" fill="#16181b"/>`:`<path d="M${x-5.5} ${y-5.5}L${x+5.5} ${y+5.5}M${x+5.5} ${y-5.5}L${x-5.5} ${y+5.5}" ${S}/>`);
+  return h+C(code)+nm2(d.n1)}
+ if(k==='out'||k==='out200'){const m=t==='O200'?'E 20A250V':t==='OE'?(d.n2==='EET'?'EET':'E'):d.n2==='2口'?'2':'';
+  return OUTSYM(x,y,7.5,'#16181b')+(m?(t==='O200'?lt(m,0,34,'middle',10,700):lt(m,-11,-6,'end',10,700)):'')+lt(d.n2==='露出形'?'露出形':'コンセント',0,22)}
+ if(k==='pl')return `<circle cx="${x}" cy="${y}" r="6.5" fill="#fff" ${S}/><path d="M${x-4.5} ${y-4.5}L${x+4.5} ${y+4.5}M${x+4.5} ${y-4.5}L${x-4.5} ${y+4.5}" ${S}/>`+lt(d.n1,0,22)+lt(d.n2,0,33);
+ if(k==='m3')return `<circle cx="${x}" cy="${y}" r="9" fill="#fff" ${S}/>`+lt('M',0,4,'middle',11,900)+lt('3φ',-11,-7,'end',9.5,700)+lt('電動機',0,22)+lt('施工省略',0,33);
+ const m=k==='ts'?'TS':k==='au'?'A(3A)':'';return `<rect x="${x-19}" y="${y-8}" width="38" height="16" fill="#fff" ${S}/>`+lt(m,0,4,'middle',10,900)+lt(d.n1,0,22)+lt('端子台で代用',0,33)}
+function probSvg(p){let h='',cl='';const Q=p.D,B=Object.fromEntries(Object.entries(p.boxes).map(([k,v])=>[k,[v[0],v[1]]])),qv=Object.values(Q),lbl=(x,y,t)=>`<rect x="${x-t.length*2.9-3}" y="${y-7.5}" width="${t.length*5.8+6}" height="15" fill="#fff"/><text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#16181b">${esc(t)}</text>`;
+ const occ=qv.map(d=>[d.x-30,d.y-14,d.x+30,d.y+(d.ty.k==='src'?16:36)]).concat(Object.values(B).map(([x,y])=>[x-14,y-14,x+28,y+14]));
+ const place=(x1,y1,x2,y2,t)=>{const w=t.length*5.8+6;for(const f of[.5,.42,.58,.34,.66,.26,.74]){const x=x1+(x2-x1)*f,y=y1+(y2-y1)*f,r=[x-w/2,y-8,x+w/2,y+8];if(!occ.some(o=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1])){occ.push(r);cl+=lbl(x,y,t);return}}cl+=lbl((x1+x2)/2,(y1+y2)/2,t)};
+ const obs=qv.map(d=>[d.x,d.y]);
+ const route=(x1,y1,x2,y2)=>{const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1;let worst=null;
+  obs.forEach(([ox,oy])=>{const t=((ox-x1)*dx+(oy-y1)*dy)/L/L;if(t<.08||t>.92)return;const px=x1+dx*t,py=y1+dy*t,dd=Math.hypot(ox-px,oy-py);if(dd<22&&(!worst||dd<worst.d))worst={d:dd,s:((ox-x1)*dy-(oy-y1)*dx)>0?1:-1}});
+  if(!worst)return{d:`M${x1} ${y1}L${x2} ${y2}`};const o=-worst.s*50,cx=(x1+x2)/2+dy/L*o,cy=(y1+y2)/2-dx/L*o;return{d:`M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}`,q:[x1,y1,cx,cy,x2,y2]}};
+ const ln=(x1,y1,x2,y2,t)=>{const r=route(x1,y1,x2,y2);h+=`<path d="${r.d}" fill="none" stroke="#16181b" stroke-width="1.4"/>`;if(!t)return;
+  if(r.q){const w=t.length*5.8+6,[a1,b1,a2,b2,a3,b3]=r.q;let best=null;for(const f of[.5,.4,.6,.3,.7,.22,.78]){const u=1-f,x=u*u*a1+2*u*f*a2+f*f*a3,y=u*u*b1+2*u*f*b2+f*f*b3,R=[x-w/2,y-8,x+w/2,y+8];if(!best)best=[x,y,R];if(!occ.some(o=>R[0]<o[2]&&R[2]>o[0]&&R[1]<o[3]&&R[3]>o[1])){best=[x,y,R];break}}occ.push(best[2]);cl+=lbl(best[0],best[1],t)}else place(x1,y1,x2,y2,t)};
+ const at=d=>d.ty.k==='src'?[d.x,d.y+14]:[d.x,d.y];
+ p.CB.forEach(c=>{const [bx,by]=B[c.bx],dv=c.dv.map(d=>Q[d.id]).sort((a,b)=>a.x-b.x),hub=dv[c.bx===Object.keys(B)[0]?dv.length-1:0]||dv[0];
+  const [x,y]=at(dv.length>1?dv[Math.floor((dv.length-1)/2)]:dv[0]);ln(x,y,bx,by,cbl(p,c.g,c.n,c.ga));for(let i=1;i<dv.length;i++)h+=`<line x1="${dv[i-1].x}" y1="${dv[i-1].y}" x2="${dv[i].x}" y2="${dv[i].y}" stroke="#16181b" stroke-width="1.4"/>`});
+ p.LC.forEach(l=>{const [x1,y1]=B[l.a],[x2,y2]=B[l.b];ln(x1,y1,x2,y2,cbl(p,l.a+l.b,l.n,l.ga))});
+ p.DR.forEach(([a,b])=>{const [x1,y1]=at(Q[a.id]),[x2,y2]=at(Q[b.id]),ov=(p.cab||{})['D'+b.id]||(p.cab||{})['D'+a.id];ln(x1,y1,x2,y2,ov)});
+ h+=Object.entries(B).map(([k,[x,y]])=>(p.boxes[k][2]?`<rect x="${x-9}" y="${y-9}" width="18" height="18" fill="#fff" stroke="#16181b" stroke-width="1.4"/><path d="M${x-9} ${y-9}L${x+9} ${y+9}M${x+9} ${y-9}L${x-9} ${y+9}" stroke="#16181b" stroke-width="1.4"/>`:`<circle cx="${x}" cy="${y}" r="9" fill="#fff" stroke="#16181b" stroke-width="1.4"/><path d="M${x-6.4} ${y+6.4}L${x+6.4} ${y-6.4}" stroke="#16181b" stroke-width="1.4"/>`)+
+  `<text x="${x+12}" y="${y-9}" font-size="13" font-weight="900">${k}</text>`).join('');
+ qv.forEach(d=>h+=sym(p,d));
+ return h+cl}
+function draw(){const p=PB[cur],A=showAns?p.A:null,ws=showAns?p.AW:wires,n=net(p,ws,st);let h='';
+ h+=Object.entries(p.boxes).map(([k,[x,y]])=>`<circle cx="${x}" cy="${y}" r="44" fill="#f1efe8" stroke="#8f8b80" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="13" font-weight="900" fill="#b9b5aa">${k}</text><text x="${x}" y="${y+60}" text-anchor="middle" font-size="11" fill="#8a867c">ボックス${k}</text>`).join('');
+ const lv={},GL=[],showG=!!A||passed,wd=(a,b,i)=>{if(!a.joint&&!b.joint&&a.dev.g&&a.dev.g===b.dev.g){const k=lv[a.dev.g]=(lv[a.dev.g]||0)+1,sg=a.dev.up?-1:1,y=Math.max(a.y,b.y)*(sg>0?1:0)+Math.min(a.y,b.y)*(sg<0?1:0)+sg*(6+9*k),r=4;
+   GL.push([t=>[a.x+(b.x-a.x)*(.2+.6*t),y],a,b]);return`M${a.x} ${a.y}L${a.x} ${y-sg*r}Q${a.x} ${y} ${a.x+(b.x>a.x?r:-r)} ${y}L${b.x-(b.x>a.x?r:-r)} ${y}Q${b.x} ${y} ${b.x} ${y-sg*r}L${b.x} ${b.y}`}
+  if(a.joint!==b.joint||!a.dev||!b.dev){const [t,j]=a.joint||!a.dev?[b,a]:[a,b];GL.push([f=>[t.x+(j.x-t.x)*(.12+.6*f),t.y+(j.y-t.y)*(.12+.6*f)],a,b]);return`M${a.x} ${a.y}L${b.x} ${b.y}`}
+  const d=wpath(a,b,i),m=d.match(/Q([-\d.]+) ([-\d.]+)/);const cx=+m[1],cy=+m[2];GL.push([f=>{const t=.2+.6*f,u=1-t;return[u*u*a.x+2*u*t*cx+t*t*b.x,u*u*a.y+2*u*t*cy+t*t*b.y]},a,b]);return d};
+ if(A)A.segs.forEach((s,i)=>h+=stroke(wd(s.a.dev?s.a:p.T[s.a.id],s.b.dev?s.b:p.T[s.b.id],i),s.c));
+ else wires.forEach((w,i)=>{const a=p.T[w.a],b=p.T[w.b],d=wd(a,b,i);h+=`<g data-w="${i}">`+stroke(d,w.c)+`<path d="${d}" stroke="transparent" stroke-width="16" fill="none"/></g>`});
+ const gg=(a,b)=>{const t=[a,b].filter(x=>x&&x.dev);if(!t.length){const l=p.links.find(l=>l.includes(a.box)&&l.includes(b.box));return l?l[2]:1.6}
+  if(t.every(x=>x.dev.g))return p.groups[t[0].dev.g][1];const o=(p.cab||{})['D'+t[0].dev.id]||(p.cab||{})['D'+(t[1]||t[0]).dev.id]||'';return /2\.0/.test(o)||t.some(x=>x.dev.ty.k==='src'&&/200V/.test(x.dev.n1))?2:1.6};
+ let GH='';const oc=Object.values(p.T).map(t=>[t.x-8,t.y-8,t.x+8,t.y+8]);if(showG)GL.forEach(([F,a,b])=>{const g=gg(a,b),t=g>=2?'2.0':'1.6';let x,y;
+  for(const f of[.3,.5,.15,.7,.05,.85,.4,.6,.95]){[x,y]=F(f);const r=[x-12,y-7,x+12,y+7];if(!oc.some(o=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]))break}oc.push([x-12,y-7,x+12,y+7]);GH+=`<rect x="${x-12}" y="${y-7}" width="24" height="14" rx="7" fill="${g>=2?'#1b1e22':'#fff'}" stroke="#1b1e22" stroke-width="1"/><text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="9.5" font-weight="900" fill="${g>=2?'#fff':'#1b1e22'}" pointer-events="none">${t}</text>`});
+ const JN=A?A.joints:(solved[p.no]?ujoints(p,wires):[]);
+ Object.values(p.S).forEach(s=>{const used=ws.some(x=>x.a===s.id||x.b===s.id);h+=`<g data-t="${s.id}"><circle cx="${s.x}" cy="${s.y}" r="11" fill="transparent"/><circle cx="${s.x}" cy="${s.y}" r="${used?5.5:5}" fill="${sel===s.id?'#e2a400':used?'#1b1e22':'#fff'}" stroke="#6b675e" stroke-width="1.5"/></g>`});
+ h+=`<g pointer-events="none">${GH}</g>`;
+ JN.forEach(j=>h+=`<text x="${j.x}" y="${j.y+(j.y<p.boxes[j.box][1]?-8:15)}" text-anchor="middle" font-size="10" font-weight="900" fill="#b07d00">${j.n}</text>`);
+ Object.values(p.D).forEach(d=>{const k=d.ty.k,ctl=p.ctl.includes(d);let fill='#fff',tc='#16181b';
+  if(k==='src'||k==='gnd'){fill='#2b2f36';tc='#f3f1ea'}else if(ctl)fill='#e4e1d8';
+  if((k==='load')&&lit(n,d))fill='#ffd54a';
+  if(k==='pl'){const a=n.P(d.id+'.a'),b=n.P(d.id+'.b');if(lit(n,d)||(a==='S'&&b==='T')||(a==='T'&&b==='S'))fill='#ff8a5c'}
+  if(k==='out'&&n.P(d.id+'.L')==='L'&&n.P(d.id+'.W')==='N')fill='#cfeedb';
+  if(k==='m3'&&['R','S','T'].every(x=>n.P(d.id+'.'+x)===x))fill='#cfeedb';
+  if(k==='out200'&&n.P(d.id+'.X')&&n.P(d.id+'.Y')&&n.P(d.id+'.X')!==n.P(d.id+'.Y'))fill='#cfeedb';
+  h+=`<g data-d="${d.id}" ${ctl?'style="cursor:pointer"':''}>`;
+  if(fill==='#ffd54a')h+=`<circle cx="${d.x}" cy="${d.y}" r="${d.w/2+6}" fill="#ffd54a" opacity=".35"/>`;
+  h+=`<rect x="${d.x-d.w/2}" y="${d.y-24}" width="${d.w}" height="48" rx="7" fill="${fill}" stroke="#3b3f45" stroke-width="1.3"/>`+icon(d,d.x,d.y-10,tc);
+  h+=`<text x="${d.x}" y="${d.y+9}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${tc}">${esc(d.n1)}</text><text x="${d.x}" y="${d.y+20}" text-anchor="middle" font-size="9.5" fill="${tc}">${esc(d.n2)}</text>`;
+  if(ctl){const yy=d.up?d.y+37:d.y-37,v=st[d.id];h+=`<rect x="${d.x-24}" y="${yy-10}" width="48" height="20" rx="10" fill="${v?'#e2a400':'#5a5e65'}"/><text x="${d.x}" y="${yy+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${stl(d,v)}</text>`}
+  h+='</g>';
+  d.terms.forEach(t=>{const sk=d.ty.k==='sw3'||d.ty.k==='sw4',lx=sk?t.x+(t.x<d.x?-13:13):t.x,ly=sk?t.y+3.5:d.up?t.y+14:t.y-10;h+=`<g data-t="${t.id}"><circle cx="${t.x}" cy="${t.y}" r="15" fill="transparent"/><circle cx="${t.x}" cy="${t.y}" r="7.5" fill="${sel===t.id?'#e2a400':'#fff'}" stroke="#2b2f36" stroke-width="2"/>${t.l==='●'?`<circle cx="${t.x-14}" cy="${t.y}" r="4.5" fill="#111"/>`:t.l?`<text x="${lx}" y="${ly}" text-anchor="middle" font-size="${sk?11:9.5}" font-weight="${sk?700:400}" fill="#4a4e55">${esc(t.l)}</text>`:''}</g>`})});
+ if(n.short)h+=`<rect x="90" y="292" width="180" height="40" rx="10" fill="#c8352e"/><text x="180" y="318" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">ショート！</text>`;
+ cv.innerHTML=h;
+ $('#mode').textContent=showAns?'正解例（スイッチをタップして動作確認）':erase?'消しゴム：線か端子をタップ':sel?'つなぐ先（端子かボックスの接続点）をタップ':'端子→ボックスの接続点→端子 の順に配線';
+ $('#ans').textContent=showAns?'自分の配線に戻る':'正解を見る'}
+function bar(){$('#bar').innerHTML=Object.keys(COL).map(c=>`<button class="cl${color===c&&!erase?' on':''}" data-c="${c}" aria-label="${CN[c]}"><i style="background:${COL[c]}"></i></button>`).join('')+
+ `<button class="tb${erase?' on':''}" id="er">消しゴム</button><button class="tb" id="un">戻す</button><button class="tb" id="cl">全消去</button><span class="tm" id="tm">${fmt(t0?Date.now()-t0:0)}</span>`}
+const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function save(){store.set('fk-w'+cur,wires)}
+function conds(p){const ds=Object.values(p.D),has=f=>ds.some(f),c=x=>`<span class="sw ${x}">${CN[x]}</span>`,L=[];
+ const pl=Object.values(p.ctrl).some(x=>x[0]==='always'),out=has(d=>d.ty.k==='out');
+ L.push(`電源からの接地側電線には、すべて${c('w')}を使用する。`);
+ L.push(`電源から点滅器${pl?'、確認表示灯':''}${out?'及びコンセント':''}までの非接地側電線には、すべて${c('k')}を使用する。`);
+ const W=[];if(out)W.push('コンセントの接地側極端子（Wと表示）');if(has(d=>d.t==='R'))W.push('ランプレセプタクルの受金ねじ部の端子');if(has(d=>d.t==='CL'))W.push('引掛シーリングの接地側極端子（接地側と表示）');if(has(d=>d.ty.k==='ts'))W.push('タイムスイッチ（端子台）のS2端子');if(has(d=>d.ty.k==='au'))W.push('自動点滅器（端子台）の2の端子');if(/遮断器/.test(p.D.P&&p.D.P.n2||''))W.push('配線用遮断器のNの端子');
+ if(W.length)L.push(`次の端子には${c('w')}を結線する：${W.join('、')}。`);
+ if(p.gnd.length)L.push(`接地線には${c('g')}を使用する。`);
+ if(has(d=>d.ty.k==='m3'))L.push(`三相200Vの電線は R相に${c('r')}、S相に${c('w')}、T相に${c('k')}を使用する。`);
+ if(has(d=>d.ty.k==='out200'))L.push(`200Vの回路には${c('k')}と${c('w')}を使用し、接地は${c('g')}。`);
+ Object.entries(p.ctrl).forEach(([id,x])=>{if(x[0]==='always')L.push('確認表示灯（パイロットランプ）は常時点灯とする。');if(x[0]==='same')L.push('確認表示灯（パイロットランプ）は照明と同時点滅とする。')});
+ if(p.links.length||Object.keys(p.boxes).length)L.push('ボックス部分を経由する電線は、その部分ですべて接続箇所を設ける。');
+ L.push(`戻り線・3路/4路の切替線は ${c('k')}${c('w')}${c('r')} のどれでもよい（ケーブルの色による）。`);
+ const tip=has(d=>d.t==='sw')?`<div class="tip">現場のコツ：片切スイッチは<b style="display:inline">●（黒ポツ）側に電源からの黒</b>、反対側に照明への戻り線を入れる。配線画面のスイッチの●の端子が電源側です。</div>`:'';
+ return`<b>施工条件</b><ol>${L.map(x=>`<li>${x}</li>`).join('')}</ol>${tip}`}
+function load(i){passed=false;cur=i;store.set('fk-cur',i);const p=PB[i];wires=store.get('fk-w'+i,[]).filter(w=>p.T[w.a]&&p.T[w.b]);hist=[];sel=null;erase=false;showAns=false;st={};quiz={};msg='';t0=null;clearInterval(tick);
+ $('#ttl').textContent=`No.${p.no}　${p.ttl}`;$('#cond').innerHTML=conds(p);$('#dsc').textContent=p.d;const b=solved[p.no];$('#best').textContent=b?`クリア済み${b.t?'・ベスト '+fmt(b.t):''}`:'';
+ const gs=x=>x>=2?'2.0':'1.6',dn=d=>esc(d.n1+(d.n2?' '+d.n2:''));
+ $('#pt').textContent=`問題 No.${p.no}`;$('#pd').innerHTML=`<div class="cond">${conds(p)}</div>`+esc(p.d);$('#psv').innerHTML=probSvg(p);$('#prob').innerHTML=''+Object.keys(p.boxes).map(bx=>`<div><b>ボックス${bx}</b>${p.CB.filter(c=>c.bx===bx).map(c=>`${c.dv.map(dn).join('＋')}（${gs(c.ga)}mm・${c.n}本）`).join('、')}</div>`).join('')+
+ p.LC.map(l=>`<div><b>${l.a}–${l.b}間</b>${gs(l.ga)}mm・${l.n}本</div>`).join('')+(p.DR.length?`<div><b>直接</b>${p.DR.map(([a,b])=>dn(a)+'⇄'+dn(b)).join('、')}（ボックスを通らない）</div>`:'');
+ chips();bar();draw();out();slv()}
+function chips(){$('#chips').innerHTML=PB.map((p,i)=>`<button class="${i===cur?'on':''} ${solved[p.no]?'done':''}" data-i="${i}">${p.no}</button>`).join('');const c=$('#chips .on');c&&c.scrollIntoView({inline:'center',block:'nearest'})}
+function out(){$('#out').innerHTML=msg}
+function slv(){const p=PB[cur];if(!showAns&&!solved[p.no]){$('#sl').innerHTML='';return}
+ const J=showAns?p.A.joints:ujoints(p,wires);$('#sl').innerHTML=`<h3>スリーブ問題：接続点 ${J.length}か所</h3><p class="note" style="margin:0">${showAns?'正解例':'あなたの配線'}の各ボックスの接続点（キャンバスの番号）。すべてリングスリーブで接続するとして、サイズと刻印を選んでください。</p>`+J.map(j=>{const ok=sleeve(j.g),a=quiz[j.n],c16=j.g.filter(x=>x<2).length,c20=j.g.length-c16;
+  return`<div class="jt"><div class="h"><em>${j.n}</em>ボックス${j.box}・${esc(j.lab)}${j.c?'（'+CN[j.c]+'）':''}</div><div class="g">${[c20?`2.0mm×${c20}`:'',c16?`1.6mm×${c16}`:''].filter(Boolean).join('＋')}　／　差込形コネクタなら ${j.g.length}本用</div><div class="ops">${SLV.map((s,k)=>`<button data-q="${j.n}" data-k="${k}" class="${a!==undefined?(k===ok?'r':k===a?'x':''):''}">${s}</button>`).join('')}</div></div>`}).join('')}
+function addWire(a,b){passed=false;if(a===b)return;if(wires.some(w=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a)))return;hist.push(JSON.stringify(wires));wires.push({a,b,c:color});
+ if(!t0){t0=Date.now();tick=setInterval(()=>{const e=$('#tm');if(e)e.textContent=fmt(Date.now()-t0)},1000)}save()}
+cv.addEventListener('click',e=>{const p=PB[cur],t=e.target.closest('[data-t]'),dv=e.target.closest('[data-d]'),w=e.target.closest('[data-w]');
+ if(t&&!showAns){const id=t.dataset.t;if(erase){hist.push(JSON.stringify(wires));wires=wires.filter(x=>x.a!==id&&x.b!==id);save();passed=false}else if(!sel)sel=id;else if(sel===id)sel=null;else{addWire(sel,id);sel=null}}
+ else if(w&&erase&&!showAns){hist.push(JSON.stringify(wires));wires.splice(+w.dataset.w,1);save();passed=false}
+ else if(dv){const d=p.D[dv.dataset.d];if(p.ctl.includes(d))st[d.id]=!st[d.id]}
+ else sel=null;draw()});
+$('#bar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.c){color=b.dataset.c;erase=false}else if(b.id==='er'){erase=!erase;sel=null}
+ else if(b.id==='un'){if(hist.length){wires=JSON.parse(hist.pop());save();passed=false}}
+ else if(b.id==='cl'){if(wires.length){hist.push(JSON.stringify(wires));wires=[];save();passed=false}}
+ bar();draw()});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)load(+b.dataset.i)});
+$('#sl').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;quiz[b.dataset.q]=+b.dataset.k;slv()});
+$('#pq').addEventListener('click',()=>{$('#pm').hidden=false});
+$('#px').addEventListener('click',()=>{$('#pm').hidden=true});
+$('#pm').addEventListener('click',e=>{if(e.target.id==='pm')$('#pm').hidden=true});
+$('#ans').addEventListener('click',()=>{showAns=!showAns;sel=null;st={};quiz={};draw();slv()});
+$('#hint').addEventListener('click',()=>{const p=PB[cur],n=net(p,wires,null),m=p.N.find(x=>x.terms.some(t=>n.f(t)!==n.f(x.terms[0])));
+ msg=m?`<div class="res hint"><b>ヒント：${esc(m.lab)}（${CN[m.c]}）</b>${m.terms.map(t=>{const T=p.T[t];return esc(nm(T.dev)+(T.l?'の'+T.l:'')+(T.dev.g?'〔ボックス'+p.groups[T.dev.g][0]+'〕':'〔直接〕'))}).join('、')} を同じ線でつなぎます。ボックスでは1つの接続点にまとめ、ボックス間は接続点どうしをつなぎます。</div>`:`<div class="res hint"><b>全部つながっています</b>「判定する」で確かめましょう。</div>`;out()});
+$('#chk').addEventListener('click',()=>{const p=PB[cur];if(showAns){showAns=false;draw()}
+ if(!wires.length){msg='<div class="res ng"><b>まだ配線がありません</b>端子を2つ続けてタップしてつなぎます。</div>';return out()}
+ const E=[...rules(p,wires),...check(p,wires)],C=E.length?[]:colors(p,wires);
+ if(!E.length&&!C.length){const t=t0?Date.now()-t0:0;clearInterval(tick);const b=solved[p.no];solved[p.no]={t:b&&b.t&&b.t<t?b.t:t};store.set('fk-solved',solved);passed=true;draw();
+  msg=`<div class="res ok"><b>正解！回路も電線の色もOK</b>${t?'タイム '+fmt(t)+'。':''}各電線に太さ（1.6／2.0mm）を表示しました。スイッチをタップして点灯を確かめたら、下のスリーブ問題へ。${(()=>{const n0=net(p,wires,null),bad=Object.values(p.D).filter(d=>d.t==='sw'&&n0.P(d.id+'.b')==='L');return bad.length?`<br><span style="color:var(--mut)">ワンポイント：${bad.map(nm).join('・')}は●側ではない端子に電源の黒が入っています。動作は同じですが、現場では●側に黒を入れるのがおすすめです。</span>`:''})()}</div>`;chips();slv();$('#best').textContent=`クリア済み・ベスト ${fmt(solved[p.no].t)}`}
+ else if(E.length)msg=`<div class="res ng"><b>回路が違います（${E.length}件）</b><ul>${E.slice(0,6).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+ else msg=`<div class="res ng"><b>回路はOK、電線の色を直しましょう</b><ul>${C.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;out()});
+window.__selftest=()=>PB.map(p=>({no:p.no,err:[...rules(p,p.AW),...check(p,p.AW)],col:colors(p,p.AW),joints:p.A.joints.map(j=>j.box+':'+j.net.id+':'+SLV[sleeve(j.g)][0]+'/'+j.g.join(','))}));
+load(Math.min(cur,12));
+}
+</script>
+<script>
+{
+const WC={k:'#222',w:'#f6f6f6',r:'#d33',g:'#2a9d4a'},CU='#c8742f';
+const ins=(d,c)=>(c==='w'?`<path d="${d}" stroke="#8a8a8a" stroke-width="11" fill="none" stroke-linecap="round"/>`:'')+`<path d="${d}" stroke="${WC[c]}" stroke-width="${c==='w'?8:10}" fill="none" stroke-linecap="round"/>`;
+const cu=(d,w=4)=>`<path d="${d}" stroke="${CU}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+const sh=d=>`<path d="${d}" stroke="#9aa0a6" stroke-width="26" fill="none" stroke-linecap="butt"/>`;
+const tx=(x,y,t,o='')=>`<text x="${x}" y="${y}" font-size="12" text-anchor="middle" fill="#3a3d42" ${o}>${t}</text>`;
+const dim=(x1,y1,x2,y2,t,s=1)=>{const mx=(x1+x2)/2,my=(y1+y2)/2;return`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#e0322b" stroke-width="1.5"/><circle cx="${x1}" cy="${y1}" r="2" fill="#e0322b"/><circle cx="${x2}" cy="${y2}" r="2" fill="#e0322b"/><text x="${mx+(s>0?8:-8)}" y="${my+4}" font-size="12" font-weight="700" fill="#e0322b" text-anchor="${s>0?'start':'end'}">${t}</text>`};
+const screw=(x,y)=>`<circle cx="${x}" cy="${y}" r="11" fill="#c9cdd2" stroke="#6b7076" stroke-width="1.5"/><path d="M${x-6} ${y}L${x+6} ${y}M${x} ${y-6}L${x} ${y+6}" stroke="#6b7076" stroke-width="2"/>`;
+// loop around screw: dir R/L, kind full/short/over, tail mm
+function loop(x,y,o){const r=15,dir=o.dir||'R',k=o.kind||'full',a0=Math.PI*0.5,sw=dir==='R'?1:0,ext=k==='short'?Math.PI*0.7:k==='over'?Math.PI*2.75:Math.PI*1.75;
+ const sx=x,sy=y+r;let d=`M${sx} ${sy+16}L${sx} ${sy}`,ang=a0,step=Math.PI/2,left=ext,rr=r;
+ while(left>1e-6){const s=Math.min(step,left);const na=ang+(dir==='R'?s:-s);const ex=x+rr*Math.cos(na),ey=y+rr*Math.sin(na);d+=`A${rr} ${rr} 0 0 ${sw} ${ex.toFixed(1)} ${ey.toFixed(1)}`;ang=na;left-=s;if(k==='over'&&left<Math.PI*1.1)rr=21}
+ const ex=x+rr*Math.cos(ang),ey=y+rr*Math.sin(ang),tl=(o.tail||1)*4,tx2=ex+Math.cos(ang+(dir==='R'?Math.PI/2:-Math.PI/2))*tl,ty2=ey+Math.sin(ang+(dir==='R'?Math.PI/2:-Math.PI/2))*tl;
+ return{d:d+`L${tx2.toFixed(1)} ${ty2.toFixed(1)}`,tip:[tx2,ty2],end:[ex,ey]}}
+const arrow=(x,y,dir)=>`<path d="M${x-20} ${y-26}A26 26 0 0 ${dir==='R'?1:0} ${x+20} ${y-26}" stroke="#2c6ad1" stroke-width="2" fill="none" ${dir==='R'?'marker-end':'marker-start'}="url(#ar)"/>`;
+const DEFS=`<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2c6ad1"/></marker></defs>`;
+const D={
+ rec(o){o=Object.assign({L:'w',R:'k',dir:'R',kind:'full',tail:1,insul:false,top:false},o);let h=`<circle cx="150" cy="100" r="82" fill="#f1ece2" stroke="#8b857a" stroke-width="2"/><circle cx="150" cy="100" r="40" fill="none" stroke="#c9c2b5" stroke-dasharray="4 4"/>`;
+  if(!o.top)h+=`<ellipse cx="150" cy="150" rx="18" ry="11" fill="#55514b"/>`+sh('M150 230L150 150');else h+=sh('M150 0L150 58');
+  const P=[[105,92,o.L],[195,92,o.R]];P.forEach(([x,y,c],i)=>{h+=screw(x,y)});
+  P.forEach(([x,y,c],i)=>{const lp=loop(x,y,o.dir==='R'||i?{dir:i?'R':o.dir,kind:i?'full':o.kind,tail:i?1:o.tail}:o);const sx=o.top?150+(i?6:-6):150+(i?7:-7),sy=o.top?58:150;
+   h+=ins(`M${sx} ${sy}Q${x} ${o.top?60:150} ${x} ${y+38}`,c);if(o.insul&&i===0)h+=ins(`M${x} ${y+38}`+lp.d.slice(lp.d.indexOf('L')),c);else h+=cu(`M${x} ${y+38}L${x} ${y+31}`)+cu(lp.d)});
+  h+=tx(60,12,'受金ねじ部側','font-weight="700"')+tx(240,12,'中心接触子側','font-weight="700"')+`<path d="M60 16L100 72M240 16L200 72" stroke="#8b857a" stroke-width="1" stroke-dasharray="3 3"/>`;if(o.tail>3){const lp=loop(105,92,o);h+=dim(lp.end[0],lp.end[1],lp.tip[0],lp.tip[1],`約${o.tail}mm`,-1)}
+  if(o.arrow)h+=arrow(105,92,o.dir);return h},
+ cl(o){o=Object.assign({L:'w',R:'k',gap:0,sheath:2},o);let h=`<rect x="80" y="30" width="140" height="80" rx="8" fill="#fbfbf8" stroke="#8b857a" stroke-width="2"/><rect x="70" y="105" width="160" height="12" fill="#e8e3d8" stroke="#8b857a"/>`+tx(150,60,'引掛シーリング（角）')+tx(150,78,'台座の下側から見た図','font-size="10"');
+  [[125,o.L,'W'],[175,o.R,'']].forEach(([x,c,l])=>{h+=cu(`M${x} 100L${x} ${117+o.gap*5}`,5)+ins(`M${x} ${117+o.gap*5}L${x} ${170}`,c)+`<rect x="${x-7}" y="100" width="14" height="17" fill="#55514b"/>`+(l?tx(x-18,112,l,'font-weight="700"'):'')});
+  const sy=117+o.sheath*5;h+=`<rect x="105" y="${sy}" width="90" height="${220-sy}" fill="#9aa0a6"/>`;
+  if(o.gap>=1)h+=dim(190,117,190,117+o.gap*5,`心線 約${o.gap}mm`);if(o.sheath>=5)h+=dim(215,117,215,sy,`被覆 約${o.sheath}mm`);return h},
+ emb(o){o=Object.assign({L:'k',R:'w',gap:0,label:'埋込連用コンセント（裏面）'},o);let h=`<rect x="85" y="20" width="130" height="95" rx="6" fill="#fbfbf8" stroke="#8b857a" stroke-width="2"/>`+tx(150,55,o.label,'font-size="11"');
+  [[120,o.L,''],[180,o.R,'W']].forEach(([x,c,l])=>{h+=`<circle cx="${x}" cy="100" r="7" fill="#55514b"/>`+(l?tx(x+18,104,l,'font-weight="700"'):'')+cu(`M${x} 100L${x} ${115+o.gap*5}`,5)+ins(`M${x} ${115+o.gap*5}L${x} 200`,c)});
+  if(o.gap>=1)h+=dim(95,115,95,115+o.gap*5,`約${o.gap}mm`,-1);return h},
+ slv(o){o=Object.assign({n:2,cols:['k','k'],size:'小',mark:'○',top:2,bot:4,short:-1,insul:false,g:'1.6×2'},o);let h='';const xs=o.cols.map((c,i)=>150+(i-(o.n-1)/2)*9),ty=70,by=130;
+  xs.forEach((x,i)=>{const bare=by+o.bot*4,tip=ty-(i===o.short?-14:o.top*4);h+=ins(`M${x} 196L${x} ${o.insul?by-20:bare}`,o.cols[i])+(o.insul?'':cu(`M${x} ${bare}L${x} ${tip}`))+(o.insul?cu(`M${x} ${by-20}L${x} ${tip}`):'')});
+  h+=`<rect x="128" y="${ty}" width="44" height="${by-ty}" rx="6" fill="#d9dde2" stroke="#6b7076" stroke-width="1.5" opacity=".72"/><text x="150" y="${(ty+by)/2+7}" font-size="20" font-weight="900" text-anchor="middle" fill="#40444a">${o.mark}</text>`;
+  h+=tx(150,218,`${o.size}スリーブ／電線 ${o.g}`,'font-weight="700"');
+  if(o.top>=5)h+=dim(185,ty-o.top*4,185,ty,`約${o.top}mm`);if(o.bot>=10)h+=dim(185,by,185,by+o.bot*4,`約${o.bot}mm`);return h},
+ con(o){o=Object.assign({tip:true,low:0,n:2},o);let h='';const xs=[135,165];
+  xs.forEach((x,i)=>{h+=ins(`M${x} 220L${x} ${150+o.low*5}`,i?'w':'k')+cu(`M${x} ${150+o.low*5}L${x} ${o.tip?62:100}`)});
+  h+=`<rect x="110" y="55" width="80" height="95" rx="8" fill="#cfe3f5" stroke="#4d79a8" stroke-width="2" opacity=".55"/><rect x="110" y="55" width="80" height="14" fill="#4d79a8" opacity=".25"/>`+tx(150,45,'差込形コネクタ（真横から）');
+  if(o.low>=1)h+=dim(200,150,200,150+o.low*5,'心線が見える');return h},
+ tb(o){o=Object.assign({bare:2,insul:false},o);let h=`<rect x="80" y="40" width="140" height="90" rx="4" fill="#3d3f43"/>`;[120,180].forEach(x=>h+=`<rect x="${x-16}" y="58" width="32" height="26" fill="#d0d3d8"/>`+screw(x,71));
+  [120,180].forEach((x,i)=>{const c=i?'w':'k',b=130+o.bare*4;h+=o.insul&&!i?ins(`M${x} 220L${x} 76`,c):ins(`M${x} 220L${x} ${b}`,c)+cu(`M${x} ${b}L${x} 76`)});
+  h+=tx(150,25,'端子台（低圧側）');if(o.bare>=5)h+=dim(210,130,210,130+o.bare*4,`約${o.bare}mm`);return h},
+ frame(o){let h=`<rect x="105" y="15" width="90" height="190" rx="6" fill="none" stroke="#6b7076" stroke-width="3"/>`;const Y={u:55,c:110,d:165};
+  Object.entries(Y).forEach(([k,y])=>{h+=`<rect x="115" y="${y-22}" width="70" height="44" rx="4" fill="${o.p[k]?'#fff':'#eceae5'}" stroke="${o.p[k]?'#3a3d42':'#c9c5bc'}" stroke-dasharray="${o.p[k]?'':'4 4'}"/>`+(o.p[k]?tx(150,y+4,o.p[k],'font-weight="700"'):'')});
+  return h+tx(60,58,'上')+tx(60,113,'中央')+tx(60,168,'下')},
+ cab(o){let h=sh('M20 110L280 110')+`<path d="M20 97L280 97" stroke="#7d838a" stroke-width="1.5"/>`;if(o.crack)h+=`<path d="M110 106L${110+o.crack*4} 104" stroke="#2a2c2f" stroke-width="3"/>`+dim(110,80,110+o.crack*4,80,`縦われ 約${o.crack}mm`);return h+tx(150,150,'VVFケーブルの外装')},
+ brk(o){let h=`<rect x="100" y="20" width="100" height="120" rx="6" fill="#f4f4f2" stroke="#6b7076" stroke-width="2"/>`+tx(150,55,'配線用遮断器','font-weight="700"')+tx(150,72,'（2極1素子）','font-size="10"');
+  [[125,'L',o.L],[175,'N',o.N]].forEach(([x,l,c])=>h+=tx(x,120,l,'font-weight="900"')+ins(`M${x} 210L${x} 140`,c)+cu(`M${x} 140L${x} 128`));return h}
+};
+const Q=[
+{c:'レセプタクル',t:'ランプレセプタクルの結線。白と黒のつなぎ方は？',f:['rec',{L:'k',R:'w',arrow:1}],ok:['rec',{arrow:1}],o:['欠陥なし','白と黒が逆（極性の誤り）','左巻きになっている'],a:1,e:'受金ねじ部（ソケットのねじの金属側）は接地側なので白をつなぎます。逆につなぐと「電線の色別・器具の極性の誤り」で欠陥（判断基準4）。'},
+{c:'レセプタクル',t:'輪作り（のの字）の巻き方向。青い矢印が巻いた向き',f:['rec',{dir:'L',arrow:1}],ok:['rec',{arrow:1}],o:['欠陥なし','左巻きで欠陥','巻き付け不足で欠陥'],a:1,e:'輪はねじを締める向き（右巻き＝時計回り）に作ります。左巻きは締めると緩むので欠陥（8-7）。'},
+{c:'レセプタクル',t:'受金ねじ部側の輪の巻き具合は？',f:['rec',{kind:'short'}],ok:['rec',{}],o:['欠陥なし','巻き付け不足（3/4周以下）で欠陥','重ね巻きで欠陥'],a:1,e:'巻き付けが3/4周以下は欠陥（8-7）。ねじの周りをほぼ1周、すき間なく回します。'},
+{c:'レセプタクル',t:'受金ねじ部側の輪の形は？',f:['rec',{kind:'over'}],ok:['rec',{}],o:['欠陥なし','巻き付け不足で欠陥','重ね巻きで欠陥'],a:2,e:'心線が二重に重なる「重ね巻き」は欠陥（8-7）。1周で切りそろえます。'},
+{c:'レセプタクル',t:'輪の先の心線の長さは？',f:['rec',{tail:7}],ok:['rec',{}],o:['欠陥なし','ねじの端から5mm以上はみ出して欠陥','左巻きで欠陥'],a:1,e:'心線がねじの端から5mm以上はみ出すと欠陥（8-3・8-7）。輪を作ったら余りを切ります。'},
+{c:'レセプタクル',t:'この結線は？',f:['rec',{arrow:1}],ok:['rec',{arrow:1}],o:['欠陥なし','白と黒が逆で欠陥','左巻きで欠陥'],a:0,e:'受金ねじ部に白、右巻き、はみ出しなし。正しい結線です。'},
+{c:'レセプタクル',t:'ケーブルの通し方は？',f:['rec',{top:true}],ok:['rec',{}],o:['欠陥なし','台座の引込口を通していないので欠陥','白と黒が逆で欠陥'],a:1,e:'ケーブルは台座の裏の引込口から通します。上から回して結線すると欠陥（8-5）。外装は台座の中まで入れます（8-6）。'},
+{c:'レセプタクル',t:'受金ねじ部側のねじの下はどうなっている？',f:['rec',{insul:true}],ok:['rec',{}],o:['欠陥なし','絶縁被覆をねじで締め付けて欠陥','重ね巻きで欠陥'],a:1,e:'ねじで絶縁被覆を締め付けると欠陥（8-4）。被覆は輪の手前まで、ねじの下は心線だけにします。'},
+{c:'シーリング',t:'引掛シーリングの差込口の心線は？',f:['cl',{gap:2}],ok:['cl',{}],o:['欠陥なし','心線が1mm以上見えて欠陥','被覆が出すぎで欠陥'],a:1,e:'引掛シーリングは差込口から心線が1mm以上見えると欠陥（8-9）。ストリップゲージどおりにむいて奥まで差します。'},
+{c:'シーリング',t:'台座の下から出ている絶縁被覆の長さは？',f:['cl',{sheath:7}],ok:['cl',{}],o:['欠陥なし','絶縁被覆が台座の下端から5mm以上出て欠陥','心線が見えて欠陥'],a:1,e:'絶縁被覆が台座の下端から5mm以上露出すると欠陥（8-10）。シースは台座の際までむきます。'},
+{c:'シーリング',t:'白と黒のつなぎ方は？',f:['cl',{L:'k',R:'w'}],ok:['cl',{}],o:['欠陥なし','W（接地側）に黒で欠陥','心線が見えて欠陥'],a:1,e:'引掛シーリングの接地側（W表示）には白（判断基準4）。'},
+{c:'連用器具',t:'埋込連用コンセントの差込口は？',f:['emb',{gap:3}],ok:['emb',{}],o:['欠陥なし','心線が2mm以上見えて欠陥','W側に黒で欠陥'],a:1,e:'埋込連用器具（スイッチ・コンセント・パイロットランプ）は差込口から心線が2mm以上見えると欠陥（8-9）。'},
+{c:'連用器具',t:'埋込連用コンセントの白と黒は？',f:['emb',{L:'w',R:'k'}],ok:['emb',{}],o:['欠陥なし','W側に黒で欠陥','心線が見えて欠陥'],a:1,e:'コンセントのW側（接地側）には白（判断基準4）。'},
+{c:'連用器具',t:'この差し込み具合は？（心線は約1mm見える）',f:['emb',{gap:1}],ok:['emb',{gap:1}],o:['欠陥なし','心線が見えて欠陥','W側に黒で欠陥'],a:0,e:'埋込連用器具は2mm以上で欠陥なので、1mm程度なら欠陥ではありません（引掛シーリングは1mm以上で欠陥なので注意）。'},
+{c:'スリーブ',t:'1.6mm×2本を小スリーブで圧着。刻印は「小」',f:['slv',{mark:'小'}],ok:['slv',{mark:'○'}],o:['欠陥なし','刻印が違うので欠陥（正しくは○）','スリーブが大きすぎて欠陥'],a:1,e:'1.6mm×2本は小スリーブで刻印「○」。刻印の誤りは欠陥（6-1）。'},
+{c:'スリーブ',t:'2.0mm×1＋1.6mm×2本、小スリーブで刻印「小」',f:['slv',{n:3,cols:['k','k','k'],mark:'小',g:'2.0×1＋1.6×2'}],ok:['slv',{n:3,cols:['k','k','k'],mark:'小',g:'2.0×1＋1.6×2'}],o:['欠陥なし','中スリーブを使うべきで欠陥','刻印は○にすべきで欠陥'],a:0,e:'2.0×1＋1.6×1〜2本は小スリーブ・刻印「小」。正しい組み合わせです。'},
+{c:'スリーブ',t:'1.6mm×4本を中スリーブ（刻印「中」）で圧着',f:['slv',{n:4,cols:['w','w','w','w'],size:'中',mark:'中',g:'1.6×4'}],ok:['slv',{n:4,cols:['w','w','w','w'],mark:'小',g:'1.6×4'}],o:['欠陥なし','スリーブの選択誤りで欠陥（小スリーブ・刻印小）','刻印○にすべきで欠陥'],a:1,e:'1.6mm×3〜4本は小スリーブ・刻印「小」。中スリーブは選択誤りで欠陥（6-1）。中は1.6×5〜6本、2.0×1＋1.6×3〜5本など。'},
+{c:'スリーブ',t:'スリーブの上から見た心線の先端は？',f:['slv',{short:1}],ok:['slv',{}],o:['欠陥なし','心線の先端が1本見えないので欠陥','上に出すぎで欠陥'],a:1,e:'上から見て心線の先端が1本でも見えないと欠陥（6-2）。全部の先端をそろえてから圧着します。'},
+{c:'スリーブ',t:'スリーブ上端から出た心線の長さは？',f:['slv',{top:7}],ok:['slv',{}],o:['欠陥なし','上端から5mm以上出て欠陥','下のむき過ぎで欠陥'],a:1,e:'スリーブ上端から心線が5mm以上出ると欠陥（6-2）。圧着後に1〜2mmに切りそろえます。'},
+{c:'スリーブ',t:'スリーブの下から見える心線は？',f:['slv',{bot:12}],ok:['slv',{}],o:['欠陥なし','下端から心線が10mm以上出て欠陥','先端が見えず欠陥'],a:1,e:'むき過ぎでスリーブ下端から心線が10mm以上露出すると欠陥（6-2）。'},
+{c:'スリーブ',t:'圧着した位置は？',f:['slv',{insul:true}],ok:['slv',{}],o:['欠陥なし','絶縁被覆の上から圧着して欠陥','刻印が違って欠陥'],a:1,e:'絶縁被覆の上から圧着すると欠陥（6-2）。スリーブの中は心線だけにします。'},
+{c:'コネクタ',t:'差込形コネクタを真横から見ると？',f:['con',{tip:false}],ok:['con',{}],o:['欠陥なし','先端に心線が見えないので欠陥','下から心線が見えて欠陥'],a:1,e:'真横から見て先端まで心線が見えないと（差し込み不足）欠陥（7-1）。'},
+{c:'コネクタ',t:'差込形コネクタの下側は？',f:['con',{low:2}],ok:['con',{}],o:['欠陥なし','差込口の下から心線が見えて欠陥','先端が見えず欠陥'],a:1,e:'コネクタの下端から心線が見えると欠陥（7-2）。むく長さはゲージ（約12mm）に合わせます。'},
+{c:'コネクタ',t:'この差し込みは？',f:['con',{}],ok:['con',{}],o:['欠陥なし','先端が見えず欠陥','下から心線が見えて欠陥'],a:0,e:'先端まで心線が見え、下から心線は見えない。正しい差し込みです。'},
+{c:'端子台',t:'端子台の端から出ている心線は？',f:['tb',{bare:7}],ok:['tb',{}],o:['欠陥なし','端から5mm以上出て欠陥','被覆を締めて欠陥'],a:1,e:'低圧側の端子台は端から心線が5mm以上露出すると欠陥（8-3）。'},
+{c:'端子台',t:'左の端子の座金の下は？',f:['tb',{insul:true}],ok:['tb',{}],o:['欠陥なし','絶縁被覆を締め付けて欠陥','むき過ぎで欠陥'],a:1,e:'絶縁被覆を締め付けると欠陥（8-4）。座金の下は心線だけ。'},
+{c:'取付枠',t:'連用器具が1個のときの取り付け位置',f:['frame',{p:{u:'スイッチ'}}],ok:['frame',{p:{c:'スイッチ'}}],o:['欠陥なし','1個は中央でないと欠陥','裏返しで欠陥'],a:1,e:'器具1個は取付枠の中央。それ以外は欠陥（11-4）。'},
+{c:'取付枠',t:'連用器具が2個のときの取り付け位置',f:['frame',{p:{c:'スイッチ',d:'コンセント'}}],ok:['frame',{p:{u:'スイッチ',d:'コンセント'}}],o:['欠陥なし','2個のときは中央に付けると欠陥','上下逆で欠陥'],a:1,e:'器具2個は上と下。中央に付けると欠陥（11-4）。3個のときは指定の器具を中央に。'},
+{c:'その他',t:'ケーブルの外装の傷は？',f:['cab',{crack:25}],ok:['cab',{}],o:['欠陥なし','外装の縦われが20mm以上で欠陥','許容範囲'],a:1,e:'外装の縦われが20mm以上は欠陥（5-1）。ナイフやストリッパーは外装だけを切るように。'},
+{c:'その他',t:'配線用遮断器の結線は？',f:['brk',{L:'w',N:'k'}],ok:['brk',{L:'k',N:'w'}],o:['欠陥なし','N（接地側）に黒で欠陥','L側に白でも問題なし'],a:1,e:'配線用遮断器のN端子は接地側なので白（判断基準4）。端から心線5mm以上の露出も欠陥（8-3）。'}];
+const CATS=['すべて',...new Set(Q.map(q=>q.c))];
+let cat='すべて',order=[],ix=0,ans=null,sc={ok:0,n:0};
+const $=s=>document.querySelector(s);
+const svg=([k,o])=>`<svg viewBox="0 0 300 230" role="img">${DEFS}${D[k](o)}</svg>`;
+function deal(){order=Q.map((q,i)=>i).filter(i=>cat==='すべて'||Q[i].c===cat).sort(()=>Math.random()-.5);ix=0;ans=null;sc={ok:0,n:0};render()}
+function render(){$('#dcat').innerHTML=CATS.map(c=>`<button class="${c===cat?'on':''}" data-c="${c}">${c}</button>`).join('');
+ if(ix>=order.length){$('#dq').innerHTML=`<div class="dcard"><h3>おつかれさま！</h3><p class="big">${sc.ok} / ${sc.n} 問正解</p><button class="nx" id="dagain">もう一度</button></div>`;return}
+ const q=Q[order[ix]];let h=`<div class="dcard"><div class="dmeta">${q.c}・${ix+1}/${order.length}　正解 ${sc.ok}/${sc.n}</div><h3>${q.t}</h3><div class="dfig">${svg(q.f)}</div><div class="dops">`+q.o.map((s,k)=>`<button data-k="${k}" class="${ans===null?'':k===q.a?'r':k===ans?'x':''}" ${ans!==null?'disabled':''}>${s}</button>`).join('')+'</div>';
+ if(ans!==null)h+=`<div class="dexp ${ans===q.a?'ok':'ng'}"><b>${ans===q.a?'正解！':'ざんねん'}</b>${q.e}</div>`+(q.a===0?'':`<div class="dok"><div>こうつなげばOK</div>${svg(q.ok)}</div>`)+`<button class="nx" id="dnext">次の問題</button>`;
+ $('#dq').innerHTML=h+'</div>'}
+$('#dcat').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cat=b.dataset.c;deal()}});
+$('#dq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='dnext'){ix++;ans=null;render();window.scrollTo({top:0})}else if(b.id==='dagain')deal();else if(b.dataset.k!==undefined&&ans===null){ans=+b.dataset.k;sc.n++;if(ans===Q[order[ix]].a)sc.ok++;render()}});
+window.__drillQ=Q;window.__drillSvg=svg;deal();
+}
+
+{const T=document.getElementById('tabs');T.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;T.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));const v=b.dataset.v;document.getElementById('fk').hidden=v!=='fk';document.getElementById('chips').hidden=v!=='fk';document.getElementById('dr').hidden=v!=='dr'})}
+</script>
+</body></html>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 黒・白・赤の電線とボックスのアイコン（108x108の中央72x72が見える範囲） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#F6F6F6" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M30,36 L54,54" />
+    <path android:strokeColor="#E2A400" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M78,36 L54,54" />
+    <path android:strokeColor="#D4302A" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M54,54 L54,80" />
+    <path android:fillColor="#F1EFE8" android:pathData="M54,54 m-11,0 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0" />
+    <path android:strokeColor="#1B1E22" android:strokeWidth="2.5" android:pathData="M46.5,61.5 L61.5,46.5" />
+</vector>
